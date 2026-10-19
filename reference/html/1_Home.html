@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jelajah Nusantara – Tokens, Assets & Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --violet-600:#5B3FE0;--violet-500:#7B4FE6;--violet-400:#9B6BEF;
+ --blue-600:#2F5BEA;--blue-500:#3B6FF0;
+ --navy-900:#0F1B4D;--navy-800:#1B2A6B;
+ --ink:#14205A;--muted:#7C86A8;--line:#E8EBF5;
+ --bg:#F3F5FC;--card:#FFFFFF;--tint:#EEF0FF;
+ --gold-500:#F2B134;--gold-100:#FDF1D3;--gold-700:#9A6A0B;
+ --green-600:#1F9D55;--green-100:#E3F6EA;
+ --r-sm:12px;--r-md:18px;--r-lg:24px;--r-pill:999px;
+ --shadow:0 6px 20px rgba(60,70,150,.10);
+ --font:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+ --page:#E4E8F5;--doc:#14205A;--docmuted:#6a7498;--panel:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d1230;--doc:#EEF0FF;--docmuted:#9aa3c8;--panel:#171d45}}
+:root[data-theme="dark"]{--page:#0d1230;--doc:#EEF0FF;--docmuted:#9aa3c8;--panel:#171d45}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{font-family:var(--font);background:var(--page);color:var(--doc);padding:24px 16px env(safe-area-inset-bottom,0);padding-top:calc(24px + env(safe-area-inset-top,0px))}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start}
+.phone{width:390px;max-width:100%;background:var(--bg);border-radius:36px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(30,30,100,.25);color:var(--ink)}
+.side{flex:1;min-width:280px;max-width:420px}
+.side h1{font-size:22px;font-weight:800;margin-bottom:6px}
+.side p{font-size:13px;color:var(--docmuted);margin-bottom:16px;line-height:1.5}
+.panel{background:var(--panel);border-radius:16px;padding:14px;margin-bottom:14px}
+.panel h2{font-size:13px;font-weight:700;margin-bottom:10px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw div{font-size:10px;color:var(--docmuted);line-height:1.3}
+.sw i{display:block;height:34px;border-radius:10px;margin-bottom:4px;border:1px solid rgba(0,0,0,.06)}
+.assets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;font-size:10px;color:var(--docmuted)}
+.assets svg{width:100%;height:auto;max-height:54px}
+pre{font-size:10.5px;line-height:1.5;overflow-x:auto;color:var(--docmuted);white-space:pre}
+/* header */
+.hdr{position:relative;height:170px;padding:44px 24px 0;background:linear-gradient(135deg,var(--violet-600),var(--violet-400));color:#fff}
+.hdr .sky{position:absolute;right:0;bottom:0;width:100%;height:120px;opacity:.28}
+.hdr small{font-size:14px;font-weight:500;opacity:.9;display:block;position:relative}
+.hdr h1{font-size:30px;font-weight:800;position:relative}
+.chips{position:absolute;right:16px;top:40px;display:flex;gap:8px}
+.chips span{height:34px;min-width:34px;border-radius:var(--r-pill);background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;padding:0 10px;gap:6px}
+.body{margin-top:-54px;position:relative;padding:0 16px 8px}
+.card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px 16px}
+.pay{display:flex;align-items:center}
+.pay .bal{flex:1.1;border-right:1px solid var(--line);margin-right:12px}
+.pay .bal b{font-size:13px;display:flex;align-items:center;gap:8px}
+.pay .bal strong{font-size:22px;font-weight:800;display:block;margin-top:4px}
+.act{display:flex;flex:1.4;justify-content:space-around}
+.act div{text-align:center;font-size:11px;font-weight:600}
+.act svg{display:block;margin:0 auto 4px}
+.pts{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:13px;font-weight:700}
+.pts .l{display:flex;gap:8px;align-items:center}
+.lvl{background:var(--gold-100);color:var(--gold-700);border-radius:var(--r-pill);padding:6px 12px;font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center}
+.svc{display:flex;justify-content:space-between;margin:18px 4px 14px}
+.svc div{text-align:center;font-size:11px;font-weight:600;width:62px}
+.svc .o{width:54px;height:54px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center}
+.next small{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.next h3{font-size:18px;font-weight:800;margin:2px 0}
+.next p{font-size:11px;color:var(--muted)}
+.ok{position:absolute;right:16px;top:14px;background:var(--green-100);color:var(--green-600);font-size:11px;font-weight:700;border-radius:var(--r-pill);padding:6px 10px}
+.btn-o{margin-top:10px;display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--blue-600);color:var(--blue-600);border-radius:var(--r-pill);padding:6px 14px;font-size:12px;font-weight:700;background:#fff}
+.story{background:var(--tint);border-radius:var(--r-md);padding:14px 16px;margin-top:14px;position:relative}
+.story p{font-size:12px;font-weight:600}
+.story h3{font-size:24px;font-weight:800;margin:2px 0 10px}
+.story .bar{height:8px;border-radius:8px;background:#D9DEFA;overflow:hidden}
+.story .bar i{display:block;height:100%;width:85%;background:var(--blue-600);border-radius:8px}
+.story small{font-size:11px;color:var(--muted);display:block;margin-top:8px}
+.story .bd{position:absolute;right:16px;top:12px;display:flex;gap:6px}
+.grid4{display:flex;justify-content:space-between;margin:16px 4px}
+.grid4 div{text-align:center;font-size:11px;font-weight:600;width:72px}
+.grid4 .c{width:54px;height:54px;border-radius:50%;background:var(--tint);margin:0 auto 6px;display:flex;align-items:center;justify-content:center}
+.promo{height:104px;border-radius:var(--r-md);background:linear-gradient(120deg,var(--blue-600),var(--violet-400) 70%,#E58FD0);position:relative;overflow:hidden;color:#fff;padding:16px 18px}
+.promo h3{font-size:20px;font-weight:800;display:flex;gap:8px;align-items:center}
+.promo em{font-style:normal;background:#fff;color:var(--violet-600);font-size:10px;font-weight:800;border-radius:var(--r-pill);padding:3px 8px}
+.promo p{font-size:12px;margin-top:6px;width:55%;line-height:1.4}
+.promo svg{position:absolute;right:-6px;bottom:0;width:62%}
+.nav{display:flex;justify-content:space-around;background:#fff;padding:10px 0 18px;margin-top:12px;border-top:1px solid var(--line)}
+.nav div{text-align:center;font-size:10px;color:var(--muted);font-weight:500;position:relative;padding-bottom:6px}
+.nav .on{color:var(--blue-600);font-weight:700}
+.nav .on:after{content:"";position:absolute;left:10%;right:10%;bottom:-2px;height:3px;border-radius:3px;background:var(--blue-600)}
+.nav svg{display:block;margin:0 auto 3px}
+</style></head><body>
+
+<!-- ===== SVG ASSET LIBRARY (sprite). Use with flutter_svg: one file per <symbol> ===== -->
+<svg width="0" height="0" style="position:absolute"><defs>
+ <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD768"/><stop offset="1" stop-color="#D88A12"/></linearGradient>
+ <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B7BFF"/><stop offset="1" stop-color="#3322C9"/></linearGradient>
+ <linearGradient id="gOrange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC04A"/><stop offset="1" stop-color="#F57C1F"/></linearGradient>
+ <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A4C"/><stop offset="1" stop-color="#E5392B"/></linearGradient>
+ <linearGradient id="gPink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5FD0"/><stop offset="1" stop-color="#B712B8"/></linearGradient>
+ <linearGradient id="gSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6FD3FF"/><stop offset="1" stop-color="#3B7DF0"/></linearGradient>
+ <linearGradient id="gTrain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#C9D3F7"/></linearGradient>
+ <symbol id="i-train" viewBox="0 0 32 32"><rect x="8" y="5" width="16" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="11" y="9" width="10" height="6" rx="1.5" fill="currentColor"/><circle cx="12.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="19.5" cy="19.5" r="1.4" fill="currentColor"/><path d="M11 28l3-4M21 28l-3-4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-plane" viewBox="0 0 32 32"><path d="M28 6c1 1 0 3-2 5l-4 4 3 11-2 2-5-9-5 5v4l-2 1-2-5-5-2 1-2h4l5-5-9-5 2-2 11 3 4-4c2-2 4-3 5-2z" fill="currentColor"/></symbol>
+ <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h3l2 11h10l2-8H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="currentColor"/><path d="M4 8l8 6 8-6" fill="none" stroke="#7B4FE6" stroke-width="1.8"/></symbol>
+ <symbol id="i-scan" viewBox="0 0 32 32"><path d="M5 11V7a2 2 0 012-2h4M21 5h4a2 2 0 012 2v4M27 21v4a2 2 0 01-2 2h-4M11 27H7a2 2 0 01-2-2v-4M8 16h16" fill="none" stroke="#3B6FF0" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-topup" viewBox="0 0 32 32"><rect x="4" y="7" width="20" height="15" rx="4" fill="#3B6FF0"/><rect x="4" y="11" width="20" height="3" fill="#2447C8"/><circle cx="24" cy="23" r="6" fill="#3B6FF0" stroke="#fff" stroke-width="2"/><path d="M24 20v6M21 23h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-history" viewBox="0 0 32 32"><path d="M8 4h11l6 6v16a2 2 0 01-2 2H8a2 2 0 01-2-2V6a2 2 0 012-2z" fill="#3B6FF0"/><circle cx="21" cy="22" r="6" fill="#fff" stroke="#2447C8" stroke-width="2"/><path d="M21 19v3l2 1" stroke="#2447C8" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="i-wallet" viewBox="0 0 32 32"><rect x="3" y="8" width="24" height="18" rx="5" fill="#3B6FF0"/><path d="M5 9l18-5 2 4z" fill="#FF7BB0"/><circle cx="22" cy="17" r="2" fill="#fff"/></symbol>
+ <symbol id="i-food" viewBox="0 0 32 32"><path d="M9 4v9a3 3 0 006 0V4M12 4v24M22 4c-3 2-4 6-4 10h4v14" fill="none" stroke="#3B6FF0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 32 32"><path d="M14 4l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#3B6FF0"/><path d="M25 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#3B6FF0"/></symbol>
+ <symbol id="i-apps" viewBox="0 0 32 32"><g fill="none" stroke="#3B6FF0" stroke-width="2.8"><rect x="6" y="6" width="8" height="8" rx="2.5"/><rect x="18" y="6" width="8" height="8" rx="2.5"/><rect x="6" y="18" width="8" height="8" rx="2.5"/><rect x="18" y="18" width="8" height="8" rx="2.5"/></g></symbol>
+ <symbol id="i-home" viewBox="0 0 28 28"><path d="M4 13L14 4l10 9v10a1 1 0 01-1 1h-6v-7h-6v7H5a1 1 0 01-1-1z" fill="currentColor"/></symbol>
+ <symbol id="i-ticket" viewBox="0 0 28 28"><path d="M3 8h22v4a2 2 0 000 4v4H3v-4a2 2 0 000-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8v12M17 8v12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/></symbol>
+ <symbol id="i-compass" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18.5 9.5L16 16l-6.500 2.500L12 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-user" viewBox="0 0 28 28"><circle cx="14" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 25c1-6 5-8 10-8s9 2 10 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10V8a4 4 0 018 0v2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="a-coin" viewBox="0 0 32 32"><polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="url(#gGold)" stroke="#B9770B" stroke-width="1.5"/><path d="M16 9l2 5 5 .5-4 3.500 1.200 5L16 20l-4.200 3 1.200-5-4-3.500 5-.5z" fill="#fff6d8"/></symbol>
+ <symbol id="a-badge-blue" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="url(#gBlue)" stroke="#9FB4FF" stroke-width="3"/><use href="#i-train" x="9" y="8" width="22" height="22" style="color:#fff"/><path d="M14 36l6-3 6 3-1-6h-10z" fill="#3F5BE8"/></symbol>
+ <symbol id="a-badge-purple" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#8F4FE0" stroke="#C9A5F7" stroke-width="3"/><path d="M11 13l6 2 6-2 6 2v13l-6-2-6 2-6-2z" fill="#fff" opacity=".92"/><circle cx="20" cy="18" r="3.500" fill="#8F4FE0"/></symbol>
+ <symbol id="a-badge-lock" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#D5D9E6" stroke="#EEF0F7" stroke-width="3"/><use href="#i-lock" x="11" y="11" width="18" height="18" style="color:#8A92AA"/></symbol>
+ <symbol id="a-skyline" viewBox="0 0 400 120"><g fill="#fff"><path d="M312 120V30l-3-2 3-18h8l3 18-3 2v90z"/><rect x="304" y="30" width="24" height="8" rx="2"/><path d="M60 120V78l10-14 10 14v42zM84 120V84l8-12 8 12v42zM104 120V70l12-18 12 18v50z"/><path d="M150 120V84h60v36zM160 84V68h40v16zM172 68V54h16v14z"/><path d="M220 120V60l8-10 8 10v60zM240 120V70l6-8 6 8v50z"/><path d="M345 120V70l12-14 12 14v50zM372 120V82l8-10 8 10v38z"/><ellipse cx="30" cy="104" rx="38" ry="22"/></g></symbol>
+ <symbol id="a-loco" viewBox="0 0 240 90"><path d="M2 66l10-28c3-8 10-12 18-12h180c14 0 28 14 28 32v8z" fill="url(#gTrain)" stroke="#B7C2EE" stroke-width="2"/><path d="M22 66l8-20h32l-8 20z" fill="#2C3A8C"/><path d="M26 34h170c10 0 20 8 24 18H20z" fill="#EAF0FF"/><g fill="#2F4BC8"><rect x="64" y="36" width="26" height="16" rx="3"/><rect x="98" y="36" width="26" height="16" rx="3"/><rect x="132" y="36" width="26" height="16" rx="3"/><rect x="166" y="36" width="26" height="16" rx="3"/></g><path d="M2 64h236v6H2z" fill="#F25CB8"/><path d="M2 70h236v4H2z" fill="#4A63E8"/><circle cx="14" cy="60" r="3" fill="#FFD768"/><path d="M0 84h240" stroke="#8A7BD6" stroke-width="3"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+ <!-- ===== HOME SCREEN ===== -->
+ <div class="phone">
+  <div class="hdr">
+   <svg class="sky"><use href="#a-skyline" width="100%" height="100%" preserveAspectRatio="xMaxYMax slice"/></svg>
+   <small>Good Morning,</small><h1>Rina</h1>
+   <div class="chips"><span><svg width="18" height="18"><use href="#i-cart"/></svg></span><span><svg width="18" height="18"><use href="#i-mail"/></svg></span><span>🇺🇸 EN ⌄</span></div>
+  </div>
+  <div class="body">
+   <div class="card">
+    <div class="pay">
+     <div class="bal"><b><svg width="30" height="30"><use href="#i-wallet"/></svg>Pay</b><strong>Rp0 <span style="color:var(--blue-600);font-size:16px">›</span></strong></div>
+     <div class="act"><div><svg width="30" height="30"><use href="#i-scan"/></svg>Scan</div><div><svg width="30" height="30"><use href="#i-topup"/></svg>Top Up</div><div><svg width="30" height="30"><use href="#i-history"/></svg>History</div></div>
+    </div>
+    <div class="pts"><span class="l"><svg width="30" height="30"><use href="#a-coin"/></svg>1,250 Poin Rail</span><span class="lvl"><svg width="22" height="22"><use href="#a-coin"/></svg>Explorer Lv.3 ›</span></div>
+   </div>
+   <div class="svc">
+    <div><span class="o" style="background:url() , linear-gradient(135deg,#5B7BFF,#3322C9)"><svg width="30" height="30" style="color:#fff"><use href="#i-train"/></svg></span>Intercity</div>
+    <div><span class="o" style="background:linear-gradient(135deg,#FFC04A,#F57C1F)"><svg width="30" height="30" style="color:#fff"><use href="#i-train"/></svg></span>Local</div>
+    <div><span class="o" style="background:linear-gradient(135deg,#FF8A4C,#E5392B)"><svg width="30" height="30" style="color:#fff"><use href="#i-train"/></svg></span>Commuter</div>
+    <div><span class="o" style="background:linear-gradient(135deg,#FF5FD0,#B712B8)"><svg width="30" height="30" style="color:#fff"><use href="#i-train"/></svg></span>LRT</div>
+    <div><span class="o" style="background:linear-gradient(135deg,#6FD3FF,#3B7DF0)"><svg width="30" height="30" style="color:#fff"><use href="#i-plane"/></svg></span>Airport</div>
+   </div>
+   <div class="card next" style="position:relative">
+    <small>NEXT JOURNEY</small><h3>Jakarta → Yogyakarta</h3><p>09:00 · Today · Taksaka 84</p>
+    <span class="ok">✔ On Schedule</span>
+    <span class="btn-o"><svg width="16" height="16"><use href="#i-train"/></svg>Open Live Journey ›</span>
+   </div>
+   <div class="story">
+    <p>Your exploration story</p><h3>427 / 500 KM</h3>
+    <div class="bd"><svg width="38" height="38"><use href="#a-badge-blue"/></svg><svg width="38" height="38"><use href="#a-badge-purple"/></svg><svg width="38" height="38"><use href="#a-badge-lock"/></svg></div>
+    <div class="bar"><i></i></div><small>73 KM to your next milestone</small>
+   </div>
+   <div class="grid4">
+    <div><span class="c"><svg width="28" height="28"><use href="#i-food"/></svg></span>RailFood</div>
+    <div><span class="c"><svg width="30" height="30" style="color:#3B6FF0"><use href="#i-train"/></svg></span>Stations</div>
+    <div><span class="c"><svg width="28" height="28"><use href="#i-spark"/></svg></span>Journey Assistant</div>
+    <div><span class="c"><svg width="28" height="28"><use href="#i-apps"/></svg></span>Show more</div>
+   </div>
+   <div class="promo"><h3>Jelajah Nusantara <em>New ✦</em></h3><p>Every journey becomes part of your story.</p><svg viewBox="0 0 240 90"><use href="#a-loco"/></svg></div>
+  </div>
+  <div class="nav">
+   <div class="on"><svg width="28" height="28"><use href="#i-home"/></svg>Home</div>
+   <div><svg width="28" height="28"><use href="#i-train"/></svg>Train</div>
+   <div><svg width="28" height="28"><use href="#i-ticket"/></svg>My Tickets</div>
+   <div><svg width="28" height="28"><use href="#i-compass"/></svg>Jelajah</div>
+   <div><svg width="28" height="28"><use href="#i-user"/></svg>Account</div>
+  </div>
+ </div>
+
+ <!-- ===== TOKENS + FLUTTER MAP ===== -->
+ <div class="side">
+  <h1>Design tokens & asset library</h1>
+  <p>Halaman Home (390 px) di kiri memakai token dan sprite SVG di file ini. Tiap &lt;symbol&gt; bisa dipisah menjadi file .svg untuk flutter_svg.</p>
+  <div class="panel"><h2>Warna</h2><div class="sw">
+   <div><i style="background:#5B3FE0"></i>violet600</div><div><i style="background:#9B6BEF"></i>violet400</div>
+   <div><i style="background:#2F5BEA"></i>blue600</div><div><i style="background:#0F1B4D"></i>navy900</div>
+   <div><i style="background:#14205A"></i>ink</div><div><i style="background:#EEF0FF"></i>tint</div>
+   <div><i style="background:#F2B134"></i>gold500</div><div><i style="background:#1F9D55"></i>green600</div></div></div>
+  <div class="panel"><h2>Aset SVG</h2><div class="assets">
+   <div><svg viewBox="0 0 40 40"><use href="#a-badge-blue"/></svg>badge</div>
+   <div><svg viewBox="0 0 40 40"><use href="#a-badge-purple"/></svg>badge kota</div>
+   <div><svg viewBox="0 0 40 40"><use href="#a-badge-lock"/></svg>locked</div>
+   <div><svg viewBox="0 0 32 32"><use href="#a-coin"/></svg>koin</div>
+   <div><svg viewBox="0 0 240 90"><use href="#a-loco"/></svg>kereta</div></div></div>
+  <div class="panel"><h2>Padanan Flutter</h2><pre>Header   → Stack + Container(LinearGradient
+           135°, [violet600, violet400])
+           + SvgPicture(skyline, opacity .28)
+Body     → Transform.translate(y:-54)
+Card     → radius 24, BoxShadow(0,6,20)
+Progress → LinearProgressIndicator, minHeight 8
+Font     → google_fonts: plusJakartaSans
+Radius   → 12 / 18 / 24 / pill
+Nav      → BottomNavigationBar, 5 item</pre></div>
+ </div>
+</div>
+</body></html>

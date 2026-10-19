@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jelajah Nusantara – Jelajah</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --violet-600:#5B3FE0;--violet-400:#9B6BEF;--blue-600:#2F5BEA;--blue-500:#3B6FF0;
+ --navy-900:#0F1B4D;--navy-800:#1B2A6B;--ink:#14205A;--muted:#7C86A8;--line:#E8EBF5;--bg:#F7F8FE;--tint:#EEF0FF;
+ --gold-100:#FDF1D3;--gold-500:#F2B134;--gold-700:#9A6A0B;--green-600:#1F9D55;--green-100:#E3F6EA;
+ --r-md:18px;--r-lg:24px;--r-pill:999px;--shadow:0 6px 20px rgba(60,70,150,.10);
+ --font:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+ --page:#E4E8F5;--note:#6a7498;--panel:#fff;--doc:#14205A;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d1230;--note:#9aa3c8;--panel:#171d45;--doc:#EEF0FF}}
+:root[data-theme="dark"]{--page:#0d1230;--note:#9aa3c8;--panel:#171d45;--doc:#EEF0FF}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{font-family:var(--font);background:var(--page);color:var(--doc);padding:24px 16px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start}
+.phone{width:390px;max-width:100%;height:844px;background:#fff;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(30,30,100,.25);color:var(--ink)}
+.hdr{position:relative;flex:none;height:108px;padding:34px 20px 0;background:linear-gradient(135deg,var(--violet-600),var(--violet-400));color:#fff;overflow:hidden}
+.hdr .sky{position:absolute;right:0;bottom:0;width:100%;height:90px;opacity:.25}
+.hdr .t{position:relative;display:flex;gap:14px;align-items:center}
+.hdr h1{font-size:26px;font-weight:800;line-height:1.1}
+.hdr p{font-size:13px;opacity:.85;margin-top:3px}
+.hdr .more{margin-left:auto;font-size:22px;letter-spacing:2px;font-weight:800}
+.scroll{flex:1;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;margin-top:-18px;position:relative;padding:14px 14px 12px}
+.tabs{display:flex;background:var(--tint);border-radius:var(--r-pill);padding:4px;height:46px}
+.tabs span{flex:1;display:flex;align-items:center;justify-content:center;font-size:14.500px;font-weight:600;color:#8E97B8;border-radius:var(--r-pill)}
+.tabs .on{background:var(--blue-600);color:#fff;font-weight:700}
+.hero{margin-top:14px;background:linear-gradient(135deg,#1B2A6B,#13205A 60%,#0F1B4D);border-radius:var(--r-lg);color:#fff;padding:16px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-20px;bottom:0;width:60%;height:70%;background:radial-gradient(ellipse at bottom,rgba(120,140,255,.18),transparent 70%)}
+.hero .top{display:flex;gap:16px;align-items:center;position:relative}
+.ring{flex:none;width:128px;height:128px;position:relative}
+.ring svg{position:absolute;inset:0}
+.ring .pc{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:12px;font-weight:700}
+.lv{font-size:12.500px;font-weight:600;opacity:.88;display:flex;gap:6px;align-items:center}
+.hero h2{font-size:34px;font-weight:800;line-height:1.1;margin:6px 0 4px;white-space:nowrap}
+.hero .rem{font-size:15px;font-weight:700}.hero .rem small{display:block;font-size:13px;font-weight:500;opacity:.85}
+.rw{display:inline-flex;gap:6px;align-items:center;background:#F5C75A;color:#7A4E00;font-weight:700;font-size:12.500px;border-radius:var(--r-pill);padding:6px 12px;margin-top:8px}
+.hero .ft{position:relative;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);display:flex;gap:10px;align-items:center;font-size:12.500px;opacity:.95}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px}
+.sec h3{font-size:21px;font-weight:800}.sec span{font-size:12.500px;color:var(--muted);font-weight:500}
+.ex{display:flex;gap:10px;margin:0 -14px;padding:0 14px;overflow-x:auto;scrollbar-width:none}
+.ex::-webkit-scrollbar{display:none}
+.xc{flex:none;width:158px;height:172px;border:1px solid var(--line);background:#fff;border-radius:var(--r-lg);padding:10px 12px;text-align:left;position:relative}
+.xc.lim{background:var(--tint);text-align:center;width:156px}
+.xc.hid{width:148px;background:var(--tint);text-align:left}
+.xc h4{font-size:15.500px;font-weight:800;margin:6px 0 4px}
+.xc li{list-style:none;font-size:12px;display:flex;gap:7px;align-items:center;margin:3px 0;font-weight:500}
+.xc .pill{display:inline-block;background:var(--tint);color:var(--blue-600);font-size:12px;font-weight:700;border-radius:var(--r-pill);padding:5px 12px;margin-top:6px}
+.xc.lim .pill{background:#E0E4FB;color:var(--violet-600);font-size:11px}
+.xc p{font-size:12.500px;color:var(--muted);line-height:1.3}
+.ltd{position:absolute;left:50%;transform:translateX(-50%);top:-1px;background:#F5C75A;color:#7A4E00;font-size:10px;font-weight:800;border-radius:var(--r-pill);padding:3px 10px;z-index:1;white-space:nowrap}
+.ms{border:1px solid var(--line);border-radius:var(--r-lg);padding:0 14px}
+.m{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.m:last-child{border:0}
+.m .n{flex:1;min-width:0}.m b{font-size:15px;font-weight:800;display:block}.m small{font-size:12px;color:var(--muted)}
+.b{display:inline-flex;gap:5px;align-items:center;border-radius:var(--r-pill);padding:6px 11px;font-size:11.500px;font-weight:700;white-space:nowrap}
+.b.g{background:var(--green-100);color:var(--green-600)}.b.gr{background:#EEF0F6;color:#8E97B8}
+.b.bl{background:#E4EBFF;color:var(--blue-600);font-size:10.500px}.b.go{background:var(--gold-100);color:var(--gold-700);font-size:10.500px}
+.stage{margin:14px 0 0;height:88px;border-radius:var(--r-md);background:linear-gradient(120deg,#5B3FE0,#8B63F0);color:#fff;position:relative;overflow:hidden;padding:14px 20px 0 110px}
+.stage b{font-size:16.500px;font-weight:800;display:block}.stage p{font-size:12.500px;opacity:.9;margin-top:3px;line-height:1.35;width:70%}
+.stage .tr{position:absolute;left:8px;bottom:6px;width:108px;opacity:.9}
+.stage .lk{position:absolute;right:14px;top:50%;margin-top:-21px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center}
+.nav{flex:none;display:flex;justify-content:space-around;background:#fff;padding:10px 0 20px;border-top:1px solid var(--line)}
+.nav div{text-align:center;font-size:10px;color:var(--muted);position:relative;padding-bottom:6px}
+.nav .on{color:var(--blue-600);font-weight:700}
+.nav .on:after{content:"";position:absolute;left:5%;right:5%;bottom:-2px;height:3px;border-radius:3px;background:var(--blue-600)}
+.nav svg{display:block;margin:0 auto 3px}
+.side{flex:1;min-width:260px;max-width:380px}
+.side h1{font-size:20px;font-weight:800;margin-bottom:6px}
+.side p{font-size:13px;color:var(--note);line-height:1.5;margin-bottom:14px}
+.panel{background:var(--panel);border-radius:16px;padding:14px;margin-bottom:12px}
+.panel h2{font-size:13px;font-weight:700;margin-bottom:10px}
+.badges{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-size:10px;color:var(--note)}
+.badges svg{width:100%;height:auto}
+pre{font-size:10.500px;line-height:1.55;overflow-x:auto;color:var(--note);white-space:pre}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#D88A12"/></linearGradient>
+ <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FBF7A"/><stop offset="1" stop-color="#157A43"/></linearGradient>
+ <linearGradient id="gSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F4FA"/><stop offset="1" stop-color="#B7BED1"/></linearGradient>
+ <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F8BFF"/><stop offset="1" stop-color="#2F5BEA"/></linearGradient>
+ <symbol id="i-train" viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.600"/><rect x="10.500" y="8.500" width="11" height="7" rx="1.500" fill="currentColor"/><circle cx="12.500" cy="19.500" r="1.500" fill="currentColor"/><circle cx="19.500" cy="19.500" r="1.500" fill="currentColor"/><path d="M10 29l3.500-5M22 29l-3.500-5" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></symbol>
+ <symbol id="i-home" viewBox="0 0 28 28"><path d="M4 13L14 4l10 9v10a1 1 0 01-1 1h-6v-7h-6v7H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-ticket" viewBox="0 0 28 28"><path d="M3 8h22v4a2 2 0 000 4v4H3v-4a2 2 0 000-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8v12M17 8v12" stroke="currentColor" stroke-width="1.600" stroke-dasharray="2 2"/></symbol>
+ <symbol id="i-compass" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18.500 9.500L16 16l-6.500 2.500L12 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-user" viewBox="0 0 28 28"><circle cx="14" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 25c1-6 5-8 10-8s9 2 10 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.500" fill="currentColor"/><path d="M8 10V8a4 4 0 018 0v2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.500 8.200l2.400 2.300 4.600-4.800" stroke="#fff" stroke-width="1.800" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="a-skyline" viewBox="0 0 400 120"><g fill="#fff"><path d="M312 120V30l-3-2 3-18h8l3 18-3 2v90z"/><rect x="304" y="30" width="24" height="8" rx="2"/><path d="M60 120V78l10-14 10 14v42zM84 120V84l8-12 8 12v42zM104 120V70l12-18 12 18v50z"/><path d="M150 120V84h60v36zM160 84V68h40v16zM172 68V54h16v14z"/><path d="M220 120V60l8-10 8 10v60zM240 120V70l6-8 6 8v50z"/><path d="M345 120V70l12-14 12 14v50zM372 120V82l8-10 8 10v38z"/></g></symbol>
+ <!-- badge medali: pakai ulang dengan warna berbeda -->
+ <symbol id="a-medal-gold" viewBox="0 0 60 60"><path d="M18 50l6-6 6 4 6-4 6 6-4-12H22z" fill="#C98A12"/><circle cx="30" cy="28" r="22" fill="url(#gGold)" stroke="#B9770B" stroke-width="2"/><circle cx="30" cy="28" r="16" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.500"/><use href="#i-train" x="19" y="17" width="22" height="22" style="color:#fff"/></symbol>
+ <symbol id="a-medal-green" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="url(#gGreen)" stroke="#BFE8CF" stroke-width="2.500"/><path d="M12 38q-4-10 4-20M48 38q4-10-4-20" stroke="#BFE8CF" stroke-width="2.500" fill="none" stroke-linecap="round"/><use href="#i-train" x="19" y="18" width="22" height="22" style="color:#fff"/></symbol>
+ <symbol id="a-medal-silver" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="url(#gSilver)" stroke="#E6E9F4" stroke-width="2.500"/><path d="M16 40l9-14 6 8 5-6 8 12z" fill="#fff" opacity=".85" stroke="#A9B1C7" stroke-width="1.500"/></symbol>
+ <symbol id="a-medal-crown" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="url(#gSilver)" stroke="#E6E9F4" stroke-width="2.500"/><path d="M16 38l3-14 8 8 3-10 3 10 8-8 3 14z" fill="#fff" stroke="#A9B1C7" stroke-width="1.500"/></symbol>
+ <symbol id="a-loco" viewBox="0 0 240 90"><path d="M2 66l10-28c3-8 10-12 18-12h180c14 0 28 14 28 32v8z" fill="#fff" stroke="#D6DBF2" stroke-width="2"/><path d="M26 34h170c10 0 20 8 24 18H20z" fill="#E6ECFF"/><g fill="#2F4BC8"><rect x="64" y="36" width="26" height="16" rx="3"/><rect x="98" y="36" width="26" height="16" rx="3"/><rect x="132" y="36" width="26" height="16" rx="3"/><rect x="166" y="36" width="26" height="16" rx="3"/></g><path d="M2 64h236v6H2z" fill="#9B6BEF"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+ <div class="phone">
+  <div class="hdr">
+   <svg class="sky"><use href="#a-skyline" width="100%" height="100%" preserveAspectRatio="xMaxYMax slice"/></svg>
+   <div class="t">
+    <svg width="40" height="40" style="color:#fff"><use href="#i-compass" width="40" height="40"/></svg>
+    <div><h1>Jelajah Nusantara</h1><p>Every kilometre tells a story</p></div><span class="more">···</span>
+   </div>
+  </div>
+
+  <div class="scroll">
+   <div class="tabs"><span class="on">Distance</span><span>Cities</span><span>Events</span><span>Hidden</span></div>
+
+   <div class="hero">
+    <div class="top">
+     <div class="ring">
+      <svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="58" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="8"/><circle cx="64" cy="64" r="58" fill="none" stroke="url(#gRing)" stroke-width="8" stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="54.7" transform="rotate(-90 64 64)"/></svg>
+      <svg viewBox="0 0 60 60" style="inset:22px;width:84px;height:84px"><use href="#a-medal-gold"/></svg>
+      <div class="pc">85%</div>
+     </div>
+     <div>
+      <div class="lv"><svg width="18" height="18"><use href="#i-compass" width="18" height="18"/></svg>NUSANTARA EXPLORER · Lv.3</div>
+      <h2>427 / 500 KM</h2>
+      <div class="rem">73 KM<small>remaining</small></div>
+      <span class="rw">★ Reward: Priority Boarding</span>
+     </div>
+    </div>
+    <div class="ft"><svg width="26" height="26" style="color:#cfd6ff"><use href="#i-train" width="26" height="26"/></svg><span>Your Jakarta → Yogyakarta trip adds <b>+515 KM</b></span></div>
+   </div>
+
+   <div class="sec"><h3>Explore More</h3><span>See all ›</span></div>
+   <div class="ex">
+    <div class="xc"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="26" fill="#BFE3F7"/><path d="M0 40q14-18 27-8t27-4v22H0z" fill="#6DBE6E"/><path d="M22 36V24l5-7 5 7v12z" fill="#7A5CC9"/></svg>
+     <h4>West Java Explorer</h4><ul style="padding:0"><li><svg width="16" height="16" style="color:#1F9D55"><use href="#i-check"/></svg>Jakarta</li><li><svg width="16" height="16" style="color:#1F9D55"><use href="#i-check"/></svg>Bandung</li><li><svg width="16" height="16" style="color:#1F9D55"><use href="#i-check"/></svg>Cirebon</li><li><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="none" stroke="#B7BED1" stroke-width="1.500"/></svg>Tasikmalaya</li></ul><span class="pill">3 / 4 cities</span></div>
+    <div class="xc lim"><span class="ltd">Limited Edition</span>
+     <svg width="72" height="72" viewBox="0 0 72 72" style="margin-top:8px"><circle cx="36" cy="36" r="34" fill="#E0E4FB"/><circle cx="36" cy="36" r="27" fill="#4A3FB8" stroke="#F5A524" stroke-width="3"/><path d="M22 48V38q14-18 28 0v10z" fill="#7BA7FF"/><circle cx="36" cy="26" r="3" fill="#FFD768"/></svg>
+     <h4 style="margin-top:12px">Mudik Journey</h4><span class="pill">◷ Limited · 12 days left</span></div>
+    <div class="xc hid"><svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="#2B2A6B"/><path d="M14 56l12-20 8 8 8-14 16 26z" fill="#4A3FB8"/><text x="36" y="46" font-size="30" font-weight="800" fill="#fff" text-anchor="middle">?</text></svg>
+     <h4>Hidden</h4><p>Travel before sunrise</p></div>
+   </div>
+
+   <div class="sec"><h3>Milestones</h3><span>1 of 5 earned</span></div>
+   <div class="ms">
+    <div class="m"><svg width="48" height="48" viewBox="0 0 60 60"><use href="#a-medal-green"/></svg><div class="n"><b>First Tracks</b><small>Travel your first 100 KM</small></div><span class="b g">✔ Done</span><span class="b gr">Claimed</span></div>
+    <div class="m"><svg width="48" height="48" viewBox="0 0 60 60"><use href="#a-medal-gold"/></svg><div class="n"><b>Java Pathfinder</b><small>Explore 500 KM by rail</small></div><span class="b bl">● In progress</span><span class="b go">★ Priority Boarding</span></div>
+    <div class="m"><svg width="48" height="48" viewBox="0 0 60 60"><use href="#a-medal-silver"/></svg><div class="n"><b>Island Voyager</b><small>Reach 1,000 KM</small></div><span class="b gr">🎁 Free Meal</span></div>
+    <div class="m"><svg width="48" height="48" viewBox="0 0 60 60"><use href="#a-medal-crown"/></svg><div class="n"><b>Nusantara Master</b><small>Reach 5,000 KM</small></div><span class="b gr"><svg width="16" height="16"><use href="#i-lock"/></svg></span></div>
+   </div>
+
+   <div class="stage"><svg class="tr" viewBox="0 0 240 90"><use href="#a-loco"/></svg><b>Yogyakarta Stage</b><p>Complete your Yogyakarta journey to unlock a special game</p><span class="lk"><svg width="22" height="22" style="color:#fff"><use href="#i-lock"/></svg></span></div>
+  </div>
+
+  <div class="nav">
+   <div><svg width="28" height="28"><use href="#i-home"/></svg>Home</div>
+   <div><svg width="28" height="28"><use href="#i-train"/></svg>Train</div>
+   <div><svg width="28" height="28"><use href="#i-ticket"/></svg>My Tickets</div>
+   <div class="on"><svg width="28" height="28"><use href="#i-compass"/></svg>Jelajah</div>
+   <div><svg width="28" height="28"><use href="#i-user"/></svg>Account</div>
+  </div>
+ </div>
+
+ <div class="side">
+  <h1>Jelajah Nusantara</h1>
+  <p>Layar bisa di-scroll di dalam frame, dan kartu Explore More bergeser ke samping. Set medali di bawah dipakai ulang di Achievement dan Home.</p>
+  <div class="panel"><h2>Asset medali</h2><div class="badges">
+   <div><svg viewBox="0 0 60 60"><use href="#a-medal-green"/></svg>first</div><div><svg viewBox="0 0 60 60"><use href="#a-medal-gold"/></svg>pathfinder</div>
+   <div><svg viewBox="0 0 60 60"><use href="#a-medal-silver"/></svg>voyager</div><div><svg viewBox="0 0 60 60"><use href="#a-medal-crown"/></svg>master</div>
+   <div><svg viewBox="0 0 240 90"><use href="#a-loco"/></svg>kereta</div></div></div>
+  <div class="panel"><pre>Scaffold → Column
+ ├ Header   → gradient + skyline
+ ├ Body     → ListView, radius atas 26
+ │ ├ Tabs   → TabBar pill (h 46, tint)
+ │ ├ Hero   → Container(gradient navy)
+ │ │          Row(Ring, Column)
+ │ │          Ring: CustomPaint, arc
+ │ │          sweep 0.85 × 2π, stroke 8,
+ │ │          cap round, mulai -90°
+ │ ├ Explore→ SizedBox(h 172) +
+ │ │          ListView horizontal
+ │ ├ Milest.→ Card(border line, r24)
+ │ │          ListTile(medali 48, 2 chip)
+ │ └ Stage  → gradient violet, terkunci
+ └ BottomNav (Jelajah aktif)</pre></div>
+ </div>
+</div>
+</body></html>

@@ -1,0 +1,52 @@
+name: jelajah_nusantara
+description: "A polished frontend prototype for the Jelajah Nusantara railway journey ecosystem."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  audioplayers: ^6.7.1
+  flame: ^1.35.1
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.3.2
+  go_router: ^17.5.0
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/images/home/
+    - assets/images/assistant/
+    - assets/images/live_journey/
+    - assets/images/achievement/
+    - assets/images/jelajah/
+    - assets/images/jelajah/badges/
+    - assets/images/jelajah/explore/
+    - assets/images/games/train_runner/
+    - assets/images/games/train_runner/v2/
+    - assets/images/games/train_runner/v3/skins/
+    - assets/images/games/train_runner/v3/themes/
+    - assets/images/games/train_runner/v3/obstacles/
+    - assets/images/games/puzzle_jalur/
+    - assets/audio/
+    - assets/audio/games/train_runner/
+    - assets/audio/games/puzzle_jalur/
+    - assets/vectors/
+
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Nunito-Bold.ttf
+          weight: 700

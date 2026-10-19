@@ -1,0 +1,31 @@
+Create an 8-second vertical 9:16 gameplay video for a fictional Indonesian railway mobile game called "Jelajah Nusantara — Puzzle Jalur".
+Use the uploaded reference image as the primary visual reference. Focus ONLY on the "Puzzle Jalur" screen on the RIGHT. Ignore the Train Runner screen and all presentation board elements.
+GAME STYLE
+
+2D casual puzzle game designed for mobile touchscreens.
+Clean, polished UI with a deep purple and indigo gradient background, electric blue highlights, glowing tile borders, and gold reward accents.
+Rounded square puzzle tiles with clearly illustrated railway track segments.
+A small modern Indonesian passenger train, a charming destination station, and a nighttime Yogyakarta-inspired landscape.
+Preserve the reference's layout, typography, colors, progress indicators, and rounded buttons.
+GAMEPLAY ANIMATION
+0–2 seconds: Show the puzzle board with several railway track tiles. The player taps a curved railway tile. The tile rotates smoothly by 90 degrees with a satisfying snap animation and a subtle blue glow.
+2–4 seconds: The player rotates another track tile to connect the railway segments. Correctly aligned tracks illuminate with a soft electric-blue pulse. Show a clear continuous route leading from the starting train toward the destination station.
+4–6 seconds: The player taps the "JALANKAN KERETA" button. The button responds with a brief press animation. The train starts moving along the completed railway route toward the station. The connecting tracks light up sequentially as the train passes.
+6–8 seconds: The train successfully reaches the station. Play a small celebratory animation with golden sparkles and floating reward particles. Display a clear +50 reward indicator and update the level progress. Finish on the completed puzzle board with the train at the destination.
+CAMERA AND UI
+
+Fixed, straight-on view of the mobile game screen.
+Keep the puzzle grid in the same position and maintain consistent tile dimensions.
+Make tile selection and rotation easy to understand visually.
+Ensure the train follows the connected railway route rather than moving through empty spaces.
+Keep the level indicator, move counter, hint button, reward area, and main action button stable.
+Use smooth touch interactions, clear animation timing, and satisfying visual feedback.
+STRICT CONSTRAINTS
+
+Output only the vertical game screen, edge-to-edge. No phone frame, hands, people, or presentation board.
+Do not switch to the runner game.
+Do not rearrange the interface or invent a different puzzle mechanic.
+Avoid illegible text, random tile changes, disappearing buttons, flickering elements, or inconsistent railway connections.
+No unnecessary cuts, zooms, or camera transitions.
+Preserve the purple visual identity of Jelajah Nusantara throughout.
+The final video should look like a playable, polished 2D mobile puzzle game demonstration with intuitive touch interactions and a clear success condition, not a static UI mockup.

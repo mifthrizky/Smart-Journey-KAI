@@ -1,0 +1,32 @@
+Create an 8-second vertical 9:16 gameplay video for a fictional Indonesian railway mobile app called "Jelajah Nusantara".
+Use the uploaded reference image as the primary visual reference. Focus ONLY on the "Train Runner Game" screen on the LEFT. Ignore the Puzzle Jalur screen and all presentation board elements.
+GAME STYLE
+
+2D side-scrolling endless runner game.
+Polished mobile game graphics with smooth animation.
+Deep purple and indigo gradient UI, electric blue buttons, glowing golden coins, and soft neon highlights.
+Indonesian railway atmosphere, featuring a modern white train with orange and blue accents.
+Yogyakarta-inspired nighttime scenery, including the Tugu Yogyakarta monument, city lights, railway tracks, and purple mountains.
+Maintain the visual identity, color palette, typography, HUD layout, and rounded controls from the reference.
+GAMEPLAY ANIMATION
+0–2 seconds: The train moves forward along the railway while the scenery scrolls smoothly from right to left. Golden coins hover and sparkle above the tracks. The score and coin counter remain visible.
+2–4 seconds: The train approaches a small railway obstacle. The player presses the jump button, and the train performs a satisfying hop over the obstacle. Add subtle motion blur and a small landing effect.
+4–6 seconds: The train collects a row of glowing coins. Each coin disappears with a brief golden sparkle, while the coin counter increases smoothly. The score also increases.
+6–8 seconds: The player activates the blue BOOST button. The train accelerates briefly, blue energy effects appear around it, and the scenery scrolls faster. End with the train continuing forward, ready for the next gameplay sequence.
+CAMERA AND UI
+
+Fixed side-view gameplay camera.
+The train, railway, scenery, coins, and obstacles animate naturally.
+Keep the score panel, ticket counter, pause button, and bottom control buttons stable and readable.
+Add subtle button feedback when controls are activated.
+Use smooth, polished game animation with clear visual feedback.
+Make the gameplay feel responsive and enjoyable, like a finished commercial mobile game.
+STRICT CONSTRAINTS
+
+Output only the vertical game screen, edge-to-edge. Do not show a phone frame, hands, a person holding a phone, or the presentation board.
+Do not switch to another game or scene.
+Do not redesign the interface or change the brand identity.
+Avoid distorted text, duplicated trains, malformed railway tracks, flickering UI, and inconsistent objects.
+No unnecessary camera cuts, transitions, or cinematic camera movements.
+Keep the train and gameplay elements visually coherent throughout the video.
+The final result should look like a real-time gameplay capture from a polished 2D mobile endless runner, not a static image with camera zoom effects.

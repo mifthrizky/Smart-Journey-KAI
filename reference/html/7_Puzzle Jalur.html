@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jelajah Nusantara – Puzzle Jalur</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --game-top:#2B1480;--game-bot:#220C5E;--violet:#5B3FE0;--blue-500:#3B6FF0;--gold:#F5C75A;
+ --glass:rgba(255,255,255,.10);--glass-line:rgba(255,255,255,.22);--banner:#F1EEFF;--banner-ink:#2A1A7A;
+ --font:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+ --page:#E4E8F5;--note:#6a7498;--panel:#fff;--doc:#14205A;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d1230;--note:#9aa3c8;--panel:#171d45;--doc:#EEF0FF}}
+:root[data-theme="dark"]{--page:#0d1230;--note:#9aa3c8;--panel:#171d45;--doc:#EEF0FF}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{font-family:var(--font);background:var(--page);color:var(--doc);padding:24px 16px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start}
+.phone{width:390px;max-width:100%;height:844px;border-radius:36px;overflow:hidden;position:relative;color:#fff;background:linear-gradient(var(--game-top),var(--game-bot));box-shadow:0 20px 50px rgba(30,30,100,.35);user-select:none}
+.abs{position:absolute}
+.sb{left:0;right:0;top:12px;height:20px;font-size:14px;font-weight:700}
+.sb span{position:absolute;left:25px}
+.sb svg{position:absolute;right:25px;top:3px}
+.nav{left:24px;right:18px;top:52px;height:32px;display:flex;align-items:center;gap:12px}
+.nav .dv{width:1px;height:22px;background:rgba(255,255,255,.25)}
+.nav b{font-size:19px;font-weight:700}
+.lv{margin-left:auto;height:26px;padding:0 10px;display:flex;align-items:center;border-radius:999px;background:var(--violet);border:1px solid rgba(255,255,255,.22);font-size:10px;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.ban{left:16px;right:16px;top:97px;height:49px;border-radius:14px;background:var(--banner);color:var(--banner-ink);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:14px;font-weight:700}
+.scn{left:0;top:151px;width:100%;height:115px;display:block}
+.grid{left:20px;top:285px;width:350px;display:grid;grid-template-columns:repeat(4,80px);gap:10px}
+.t{width:80px;height:80px;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.t.e{cursor:default}
+.t g.r{transform-box:view-box;transform-origin:40px 40px;transition:transform .18s ease}
+.t:active:not(.e){filter:brightness(1.1)}
+.st{top:679px;height:51px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-line);display:flex;align-items:center;justify-content:center;gap:10px}
+.st small{display:block;font-size:8.500px;font-weight:700;letter-spacing:.04em;opacity:.9}
+.st b{display:block;font-size:19px;font-weight:800;line-height:1.05}
+.st .h{font-size:11px;font-weight:800;letter-spacing:.04em}
+.go{left:22px;right:22px;top:751px;height:49px;border-radius:16px;background:linear-gradient(90deg,#3B6FF0,#5B4BF0 60%,#6B4BE0);box-shadow:0 8px 22px rgba(60,80,255,.4);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.go:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.t g.r{transition:none}}
+.side{flex:1;min-width:260px;max-width:380px}
+.side h1{font-size:20px;font-weight:800;margin-bottom:6px}
+.side p{font-size:13px;color:var(--note);line-height:1.5;margin-bottom:14px}
+.panel{background:var(--panel);border-radius:16px;padding:14px}
+pre{font-size:10.500px;line-height:1.55;overflow-x:auto;color:var(--note);white-space:pre}
+</style></head><body>
+
+<div class="wrap">
+ <div class="phone">
+  <div class="abs sb"><span>9:41</span>
+   <svg width="68" height="14" viewBox="0 0 68 14" fill="#fff"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M25 5a9 9 0 0114 0M28 8a5 5 0 018 0" stroke="#fff" stroke-width="1.800" fill="none" stroke-linecap="round"/><circle cx="32" cy="11" r="1.600"/><rect x="45" y="1" width="21" height="11" rx="3" fill="none" stroke="#fff" stroke-width="1.200"/><rect x="47" y="3" width="17" height="7" rx="1.500"/></svg></div>
+  <div class="abs nav">
+   <svg width="18" height="18" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dv"></span>
+   <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"><circle cx="16" cy="16" r="13"/><rect x="11" y="8" width="10" height="12" rx="3.500"/><rect x="13" y="11" width="6" height="4" rx="1" fill="#fff"/><path d="M12 24l2.500-4M20 24l-2.500-4"/></svg>
+   <b>Puzzle Jalur</b><span class="lv">LEVEL 04 · 3/5</span>
+  </div>
+  <div class="abs ban"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#3B6FF0" stroke-width="2.200"/><circle cx="13" cy="13" r="6" fill="none" stroke="#3B6FF0" stroke-width="2.200"/><circle cx="13" cy="13" r="2.500" fill="#3B6FF0"/></svg>Sambungkan rel ke stasiun tujuan</div>
+
+  <svg class="abs scn" viewBox="0 0 390 115" preserveAspectRatio="none">
+   <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1275"/><stop offset="1" stop-color="#43228F"/></linearGradient>
+    <radialGradient id="gl"><stop offset="0" stop-color="#FFC857" stop-opacity=".8"/><stop offset="1" stop-color="#FFC857" stop-opacity="0"/></radialGradient></defs>
+   <rect width="390" height="115" fill="url(#sk)"/>
+   <path d="M0 80q60-30 120-10t120-12 150 18v39H0z" fill="#33197F" opacity=".8"/>
+   <g fill="#3A2090"><path d="M186 18l3 14h-6z"/><path d="M178 32h22l6 62h-34z"/><path d="M164 78h50v16h-50z"/><path d="M114 60l10-14 10 14v34h-20zM224 56l9-12 9 12v38h-18z"/></g>
+   <g fill="#241068"><path d="M-6 100V58l16-22 16 22v42zM84 100V66l12-16 12 16v34z"/><path d="M366 100V52l14-20 14 20v48z"/></g>
+   <g fill="#FFB547" opacity=".9"><rect x="116" y="70" width="5" height="7"/><rect x="127" y="70" width="5" height="7"/><rect x="228" y="66" width="5" height="7"/></g>
+   <!-- stasiun -->
+   <path d="M254 56l16-22h88l12 22z" fill="#E86A3C"/><rect x="262" y="56" width="100" height="48" fill="#4A2FA8"/>
+   <g fill="#FFB547"><rect x="270" y="80" width="12" height="18" rx="2"/><rect x="342" y="80" width="12" height="18" rx="2"/><rect x="298" y="84" width="26" height="20" rx="2"/></g>
+   <rect x="288" y="62" width="62" height="17" rx="3" fill="#14154A" stroke="#fff" stroke-opacity=".5"/><text x="319" y="74" text-anchor="middle" font-size="8.500" font-weight="800" fill="#fff" letter-spacing=".5" font-family="Plus Jakarta Sans,sans-serif">STASIUN</text>
+   <circle cx="318" cy="38" r="24" fill="url(#gl)" opacity=".5"/>
+   <path d="M318 44s-10-8-10-16a10 10 0 0120 0c0 8-10 16-10 16z" fill="#fff"/><circle cx="318" cy="28" r="4" fill="#3B6FF0"/>
+   <!-- tanah + jejak + kereta -->
+   <rect y="104" width="390" height="11" fill="#2A1470"/><path d="M104 99H254" stroke="#8C84E0" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>
+   <rect x="28" y="70" width="72" height="34" rx="9" fill="#fff"/><rect x="28" y="92" width="72" height="4" fill="#E8473B"/><rect x="28" y="96" width="72" height="3.500" fill="#3B4FC8"/>
+   <g fill="#3B6FE0"><rect x="34" y="76" width="12" height="11" rx="2"/><rect x="50" y="76" width="12" height="11" rx="2"/><rect x="66" y="76" width="12" height="11" rx="2"/></g><path d="M82 76h12q6 2 6 11H82z" fill="#27368F"/>
+   <circle cx="48" cy="104" r="4" fill="#1B1A4E"/><circle cx="82" cy="104" r="4" fill="#1B1A4E"/>
+   <rect x="50" y="36" width="48" height="20" rx="10" fill="#3B6FF0"/><text x="74" y="50" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans,sans-serif">START</text>
+  </svg>
+
+  <div class="abs grid" id="grid" aria-label="Papan puzzle rel 4×4"></div>
+
+  <div class="abs st" style="left:18px;width:112px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.400-5.700M20 4v5h-5"/></svg><div><small>LANGKAH</small><b id="steps">06</b></div></div>
+  <div class="abs st" style="left:140px;width:114px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0012 3z"/></svg><span class="h">PETUNJUK</span></div>
+  <div class="abs st" style="left:265px;width:107px"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M2 7h20v3.500a2 2 0 000 4V18H2v-3.500a2 2 0 000-4z" fill="#F5C75A"/><path d="M9 7v11M13 7v11" stroke="#2A1070" stroke-width="1.300" stroke-dasharray="2 2"/></svg><div><b>+50</b><small>Poin Jelajah</small></div></div>
+
+  <div class="abs go" role="button"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#fff"/></svg>JALANKAN KERETA</div>
+ </div>
+
+ <div class="side">
+  <h1>Puzzle Jalur</h1>
+  <p>Papan 4×4 bisa dicoba: ketuk ubin rel untuk memutarnya 90°, dan angka LANGKAH ikut bertambah. Validasi jalur dan tombol Jalankan Kereta belum dibuat.</p>
+  <div class="panel"><pre>Flutter
+Scaffold(backgroundColor: gradient
+  #2B1480 → #220C5E)
+ ├ AppBar kustom: back | divider |
+ │   ikon + "Puzzle Jalur" | chip level
+ ├ Banner instruksi: #F1EEFF, r14, h49
+ ├ Strip adegan (h115): SvgPicture
+ │   kereta START → stasiun, garis putus
+ ├ GridView.count(4, gap 10, tile 80)
+ │   Tile: AnimatedRotation(turns: rot/4)
+ │         CustomPaint → rel (ladder)
+ │   warna: biru #6C8BFF, ungu #B79CF5,
+ │          kuning #FFD768, kosong @8%
+ ├ Row 3 kartu kaca: Langkah | Petunjuk
+ │   | +50 Poin Jelajah
+ └ FilledButton "JALANKAN KERETA"
+     gradient #3B6FF0 → #6B4BE0, h49, r16
+
+Logika: tiap tile = 2 sisi terbuka
+(bitmask N/E/S/W); jalankan = BFS dari
+START ke STASIUN lewat sisi cocok.</pre></div>
+ </div>
+</div>
+
+<script>
+(function(){
+ var NS='http://www.w3.org/2000/svg';
+ var C={b:['#6C8BFF','#4B6CF0','#2D2A8C'],p:['#C3A8F8','#9B7BE8','#3B2594'],y:['#FFE08A','#F5B23A','#A8660F']};
+ // [jenis, warna, rotasi°]  jenis: h lurus, c lengkung, _ kosong
+ var B=[['h','b',0],['_'],['h','p',90],['_'],
+        ['h','b',0],['c','y',0],['c','p',90],['h','b',0],
+        ['c','p',180],['_'],['c','y',270],['c','b',0],
+        ['h','b',0],['c','y',270],['_'],['c','p',90]];
+ var g=document.getElementById('grid'),steps=6,out=document.getElementById('steps');
+ B.forEach(function(d,i){
+  var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 80 80');s.setAttribute('class','t'+(d[0]=='_'?' e':''));
+  var h='';
+  if(d[0]=='_'){h='<rect x=".75" y=".75" width="78.5" height="78.5" rx="14" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.13)" stroke-width="1.500"/>';}
+  else{
+   var c=C[d[1]],id='g'+i,k=c[2];
+   h='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'+
+    '<rect x=".75" y=".75" width="78.5" height="78.5" rx="14" fill="url(#'+id+')" stroke="rgba(255,255,255,.4)" stroke-width="1.500"/>'+
+    '<g class="r" style="transform:rotate('+d[2]+'deg)" data-rot="'+d[2]+'" fill="none" stroke="'+k+'">'+
+    (d[0]=='h'
+     ?'<path d="M6 40H74" stroke-width="30" stroke-dasharray="4 7.500" stroke-dashoffset="-2"/><path d="M4 29.500H76M4 50.500H76" stroke-width="4" stroke-linecap="round"/>'
+     :'<path d="M0 40A40 40 0 0 1 40 80" stroke-width="30" stroke-dasharray="4 4.800" stroke-dashoffset="-2"/><path d="M0 30A50 50 0 0 1 50 80M0 50A30 30 0 0 1 30 80" stroke-width="4"/>')+'</g>';
+   s.addEventListener('click',function(){
+    var r=s.querySelector('g.r'),n=(+r.getAttribute('data-rot')+90);r.setAttribute('data-rot',n);r.style.transform='rotate('+n+'deg)';
+    steps++;out.textContent=(steps<10?'0':'')+steps;});
+  }
+  s.innerHTML=h;g.appendChild(s);
+ });
+})();
+</script>
+</body></html>

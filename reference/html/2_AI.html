@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jelajah Nusantara – Journey Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --violet-600:#5B3FE0;--violet-400:#9B6BEF;--blue-600:#2F5BEA;--blue-500:#3B6FF0;
+ --ink:#14205A;--muted:#7C86A8;--line:#E8EBF5;--bg:#F7F8FE;--card:#fff;
+ --gold-100:#FDF1D3;--gold-700:#9A6A0B;--r-md:18px;--r-lg:24px;--r-pill:999px;
+ --shadow:0 6px 20px rgba(60,70,150,.10);
+ --font:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+ --page:#E4E8F5;--note:#6a7498;--panel:#fff;--doc:#14205A;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d1230;--note:#9aa3c8;--panel:#171d45;--doc:#EEF0FF}}
+:root[data-theme="dark"]{--page:#0d1230;--note:#9aa3c8;--panel:#171d45;--doc:#EEF0FF}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{font-family:var(--font);background:var(--page);color:var(--doc);padding:24px 16px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start}
+.phone{width:390px;max-width:100%;height:844px;background:var(--bg);border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(30,30,100,.25);color:var(--ink)}
+.hdr{position:relative;flex:none;height:128px;padding:46px 20px 0;background:linear-gradient(135deg,var(--violet-600),var(--violet-400));color:#fff;border-radius:0 0 28px 28px;overflow:hidden}
+.hdr .sky{position:absolute;right:0;bottom:0;width:100%;height:90px;opacity:.25}
+.hdr .t{position:relative;display:flex;align-items:center;gap:14px}
+.hdr h1{font-size:23px;font-weight:700;line-height:1.1}
+.hdr p{font-size:13px;opacity:.8;margin-top:3px}
+.hdr .more{margin-left:auto;font-size:22px;letter-spacing:2px;font-weight:800}
+.chat{flex:1;overflow-y:auto;padding:18px 14px 8px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:10px;align-items:flex-start}
+.av{flex:none;width:46px;height:46px;border-radius:50%;background:#E5D9FB;overflow:hidden}
+.bub{background:#fff;border-radius:18px;border-top-left-radius:4px;padding:12px 16px;font-size:14.500px;line-height:1.45;font-weight:500;box-shadow:0 2px 10px rgba(60,70,150,.06);max-width:75%}
+.time{font-size:11px;color:var(--muted);margin:0 0 8px 56px}
+.me{align-self:flex-end;max-width:78%;background:linear-gradient(120deg,var(--blue-500),#6C45E6);color:#fff;border-radius:18px;border-bottom-right-radius:4px;padding:12px 16px;font-size:14.500px;line-height:1.45;font-weight:500}
+.time.r{text-align:right;margin:0 4px 8px 0}
+.opts{margin:4px 0 0 56px;background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow);padding:6px 12px 12px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ic{flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.mid{flex:1;min-width:0}
+.mid b{font-size:15px;font-weight:800;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag{font-size:9.500px;font-weight:700;background:var(--gold-100);color:var(--gold-700);border-radius:var(--r-pill);padding:3px 8px;white-space:nowrap}
+.mid span{display:block;font-size:11.500px;color:var(--muted);margin-top:3px}
+.mid small{display:block;font-size:10.500px;color:var(--muted);margin-top:3px}
+.price{flex:none;text-align:left;border-left:1px solid var(--line);padding-left:12px}
+.price small{display:block;font-size:10px;color:var(--muted)}
+.price b{font-size:14.500px;font-weight:800;color:var(--blue-600);white-space:nowrap}
+.more-btn{margin-top:12px;border:1.5px solid var(--blue-600);color:var(--blue-600);border-radius:var(--r-pill);height:40px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700}
+.input{flex:none;margin:6px 14px 10px;height:50px;border:1.5px solid var(--line);background:#fff;border-radius:var(--r-pill);display:flex;align-items:center;padding:0 5px 0 18px;gap:10px}
+.input span{flex:1;font-size:13.500px;color:var(--muted)}
+.send{width:40px;height:40px;border-radius:50%;background:var(--blue-500);display:flex;align-items:center;justify-content:center;color:#fff}
+.nav{flex:none;display:flex;justify-content:space-around;background:#fff;padding:10px 0 20px;border-top:1px solid var(--line)}
+.nav div{text-align:center;font-size:10px;color:var(--muted);font-weight:500;position:relative;padding-bottom:6px}
+.nav .on{color:var(--blue-600);font-weight:700}
+.nav .on:after{content:"";position:absolute;left:5%;right:5%;bottom:-2px;height:3px;border-radius:3px;background:var(--blue-600)}
+.nav svg{display:block;margin:0 auto 3px}
+.side{flex:1;min-width:260px;max-width:380px}
+.side h1{font-size:20px;font-weight:800;margin-bottom:6px}
+.side p{font-size:13px;color:var(--note);line-height:1.5;margin-bottom:14px}
+.panel{background:var(--panel);border-radius:16px;padding:14px}
+pre{font-size:10.500px;line-height:1.55;overflow-x:auto;color:var(--note);white-space:pre}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B7BFF"/><stop offset="1" stop-color="#3322C9"/></linearGradient>
+ <symbol id="i-train" viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.600"/><rect x="10.500" y="8.500" width="11" height="7" rx="1.500" fill="currentColor"/><circle cx="12.500" cy="19.500" r="1.500" fill="currentColor"/><circle cx="19.500" cy="19.500" r="1.500" fill="currentColor"/><path d="M10 29l3.500-5M22 29l-3.500-5" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></symbol>
+ <symbol id="i-home" viewBox="0 0 28 28"><path d="M4 13L14 4l10 9v10a1 1 0 01-1 1h-6v-7h-6v7H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-ticket" viewBox="0 0 28 28"><path d="M3 8h22v4a2 2 0 000 4v4H3v-4a2 2 0 000-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8v12M17 8v12" stroke="currentColor" stroke-width="1.600" stroke-dasharray="2 2"/></symbol>
+ <symbol id="i-compass" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18.500 9.500L16 16l-6.500 2.500L12 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-user" viewBox="0 0 28 28"><circle cx="14" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 25c1-6 5-8 10-8s9 2 10 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><circle cx="4.500" cy="6" r="1.400" fill="currentColor"/><circle cx="4.500" cy="12" r="1.400" fill="currentColor"/><circle cx="4.500" cy="18" r="1.400" fill="currentColor"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L3 10.500l7 3 3 7z" fill="currentColor"/></symbol>
+ <symbol id="a-skyline" viewBox="0 0 400 120"><g fill="#fff"><path d="M312 120V30l-3-2 3-18h8l3 18-3 2v90z"/><rect x="304" y="30" width="24" height="8" rx="2"/><path d="M60 120V78l10-14 10 14v42zM84 120V84l8-12 8 12v42zM104 120V70l12-18 12 18v50z"/><path d="M150 120V84h60v36zM160 84V68h40v16zM172 68V54h16v14z"/><path d="M220 120V60l8-10 8 10v60zM240 120V70l6-8 6 8v50z"/><path d="M345 120V70l12-14 12 14v50zM372 120V82l8-10 8 10v38z"/><ellipse cx="30" cy="104" rx="38" ry="22"/></g></symbol>
+ <!-- maskot Si Loko -->
+ <symbol id="a-loko" viewBox="0 0 48 48"><rect width="48" height="48" fill="#E5D9FB"/><path d="M6 48c1-10 8-13 18-13s17 3 18 13z" fill="#6A3FE0"/><path d="M20 36l4 6 4-6z" fill="#3B6FF0"/><circle cx="24" cy="23" r="11" fill="#FFC9A0"/><path d="M12 19c0-9 6-12 12-12s12 3 12 12z" fill="#4A2FC0"/><rect x="11" y="17" width="26" height="4" rx="2" fill="#2E1D93"/><circle cx="24" cy="11" r="2" fill="#fff"/><circle cx="20" cy="24" r="1.400" fill="#3A2A6B"/><circle cx="28" cy="24" r="1.400" fill="#3A2A6B"/><path d="M20 29q4 3.500 8 0" fill="none" stroke="#B5483A" stroke-width="1.600" stroke-linecap="round"/><circle cx="17" cy="28" r="2" fill="#FF9F8A" opacity=".6"/><circle cx="31" cy="28" r="2" fill="#FF9F8A" opacity=".6"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+ <div class="phone">
+  <div class="hdr">
+   <svg class="sky"><use href="#a-skyline" width="100%" height="100%" preserveAspectRatio="xMaxYMax slice"/></svg>
+   <div class="t">
+    <svg width="26" height="26" viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h1>Journey Assistant</h1><p>Your personal rail companion</p></div>
+    <span class="more">···</span>
+   </div>
+  </div>
+
+  <div class="chat">
+   <div class="row"><div class="av"><svg width="46" height="46"><use href="#a-loko"/></svg></div><div class="bub">Hai Rina! 👋 Ada yang bisa aku bantu hari ini?</div></div>
+   <div class="time">09:41</div>
+   <div class="me">Aku mau ke Yogyakarta akhir pekan ini, ada rekomendasi?</div>
+   <div class="time r">09:42</div>
+   <div class="row"><div class="av"><svg width="46" height="46"><use href="#a-loko"/></svg></div><div class="bub" style="max-width:82%">Tentu! Berikut beberapa opsi perjalanan yang sesuai dengan preferensimu:</div></div>
+   <div class="opts">
+    <div class="opt"><div class="ic" style="background:#E6ECFF;color:#2F5BEA"><svg width="28" height="28"><use href="#i-train"/></svg></div>
+     <div class="mid"><b>Taksaka <span class="tag" style="display:inline">+515 KM · Kota baru</span></b><span>Gambir → Yogyakarta</span><small>Jum, 18 Apr · 09:00 - 16:10</small></div>
+     <div class="price"><small>Mulai dari</small><b>Rp 320.000</b></div></div>
+    <div class="opt"><div class="ic" style="background:#DDF5E6;color:#1F9D55"><svg width="28" height="28"><use href="#i-train"/></svg></div>
+     <div class="mid"><b>Gajayana</b><span>Gambir → Yogyakarta</span><small>Jum, 18 Apr · 07:10 - 14:20</small></div>
+     <div class="price"><small>Mulai dari</small><b>Rp 350.000</b></div></div>
+    <div class="opt" style="border:0"><div class="ic" style="background:#E9E1FB;color:#6A3FE0"><svg width="28" height="28"><use href="#i-train"/></svg></div>
+     <div class="mid"><b>Bima</b><span>Gambir → Yogyakarta</span><small>Jum, 18 Apr · 21:00 - 05:35</small></div>
+     <div class="price"><small>Mulai dari</small><b>Rp 300.000</b></div></div>
+    <div class="more-btn"><svg width="18" height="18"><use href="#i-list"/></svg>Lihat lebih banyak jadwal</div>
+   </div>
+  </div>
+
+  <div class="input"><span>Tanya Si Loko apa saja...</span><svg width="22" height="22" style="color:var(--muted)"><use href="#i-mic"/></svg><div class="send"><svg width="20" height="20"><use href="#i-send"/></svg></div></div>
+  <div class="nav">
+   <div><svg width="28" height="28"><use href="#i-home"/></svg>Home</div>
+   <div class="on"><svg width="28" height="28"><use href="#i-train"/></svg>Train</div>
+   <div><svg width="28" height="28"><use href="#i-ticket"/></svg>My Tickets</div>
+   <div><svg width="28" height="28"><use href="#i-compass"/></svg>Jelajah</div>
+   <div><svg width="28" height="28"><use href="#i-user"/></svg>Account</div>
+  </div>
+ </div>
+
+ <div class="side">
+  <h1>Journey Assistant</h1>
+  <p>Memakai token yang sama dengan Home. Maskot Si Loko kini ada sebagai asset SVG (<code>a-loko</code>) dan bisa dipakai ulang di Live Journey.</p>
+  <div class="panel"><pre>Scaffold → Column
+ ├ Header   → Container(gradient, radius
+ │            bottom 28) + skyline SVG
+ ├ Chat     → Expanded(ListView)
+ │  ├ Bot   → Row(Avatar 46, Bubble
+ │  │         radius 18, TL 4)
+ │  ├ User  → Align(right), gradient
+ │  │         blue500 → #6C45E6, BR 4
+ │  └ Opsi  → Card(radius 24) +
+ │            Row(Icon 44, Info, Price)
+ ├ Input    → Container(h 50, pill,
+ │            border 1.5 line)
+ └ BottomNav (Train aktif)
+
+Chip "+515 KM · Kota baru":
+ bg gold100, text gold700, pill</pre></div>
+ </div>
+</div>
+</body></html>
