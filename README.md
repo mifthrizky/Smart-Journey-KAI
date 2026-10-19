@@ -1,4 +1,4 @@
-# Jelajah Nusantara
+# Jelajah Nusantara — Smart Journey & Gamification
 
 > Optimalisasi pengalaman perjalanan pada Access by KAI melalui ekosistem Smart Journey dan gamifikasi untuk meningkatkan engagement dan loyalitas pelanggan.
 
