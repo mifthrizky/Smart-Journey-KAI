@@ -9,7 +9,7 @@ Source priority for implementation:
 1. The numbered page reference for the screen being built.
 2. `00_Jelajah Nusantara presentation.png` for cross-screen relationships and overall consistency.
 3. `01_color pallete.png` for named color tokens.
-4. Gameplay videos for the deferred page 6–7 preview experience.
+4. Gameplay videos as motion/audio references for the playable Rail Adventure and Rail Rush implementations.
 5. Text briefs for intent that is not contradicted by a visual reference.
 
 The screenshots must not be used as full-screen UI backgrounds. They may be used as sources for carefully isolated decorative artwork where reconstruction would materially reduce fidelity.
@@ -94,6 +94,8 @@ Named gradients from the palette:
 8. **Section title row** — title plus optional trailing count or “See all”.
 9. **Primary gradient button** — wide, rounded, bold white label and optional arrow/play icon.
 10. **Achievement medallion** — reusable image/illustration slot with locked, active, and earned treatments.
+11. **Compact journey header** — Tiket and Live Journey share one 104 px component with the approved purple landmark panorama, a legibility overlay, 30 px lower radius, a raw 44 px back action, and one aligned title/subtitle block. Only the right-side action changes by context: journey status on Tiket and overflow options on Live Journey.
+12. **Cinematic departure loader** — Startup uses a full-viewport deep-purple departure scene: a 62 px brand mark, 34 px wordmark, a white-blue train spanning roughly 68–74% of the phone width, dimensional foreground rails, and restrained mountain/landmark silhouettes. The PNG crossfades over a native train fallback so the hero is never blank. A smaller three-node status rail reflects real bootstrap phases; ordinary startup is never delayed, while recording mode preserves the complete 1.4-second sequence. Reduced motion shows the static final composition. The Web boot shell mirrors the same scale with fluid CSS sizing for both iPhone 16 and portrait recording canvases.
 
 ## Page specifications
 
@@ -156,14 +158,14 @@ Named gradients from the palette:
 **Hierarchy:**
 
 1. Header with compass mark, title, subtitle, overflow.
-2. Four-part segmented control: Distance, Cities, Events, Hidden; Distance selected.
+2. First-level sections: Hari Ini, Eksplorasi, and Koleksi. Eksplorasi owns the Distance, Cities, Events, and Hidden categories.
 3. Hero progress card: Java Pathfinder medallion, Nusantara Explorer Lv.3, `427 / 500 KM`, 73 KM remaining, Priority Boarding reward, +515 KM journey preview.
-4. Horizontal “Explore More” cards: West Java Explorer (`3 / 4 cities`), Mudik Journey limited edition (`12 days left`), Hidden.
-5. Milestones list: First Tracks done/claimed; Java Pathfinder in progress; Island Voyager; Nusantara Master.
-6. Yogyakarta Stage promotional/game banner, playable while the journey is active.
+4. Inline `Game Perjalanan` hub: a primary Rail Adventure card and a progress-oriented Rail Rush card, each showing actual state and opening its game directly.
+5. Horizontal “Explore More” cards: West Java Explorer (`3 / 4 cities`), Mudik Journey limited edition (`12 days left`), Hidden.
+6. Milestones list: First Tracks done/claimed; Java Pathfinder in progress; Island Voyager; Nusantara Master.
 7. Bottom navigation with Jelajah active.
 
-**Required interactions:** Segmented tabs update deterministic local content; horizontal cards are tappable; earned/locked milestone details; Yogyakarta Stage opens the game selector while the journey is in progress and remains replayable after arrival. Journey completion unlocks achievement rewards, not game access.
+**Required interactions:** Section/category controls update deterministic local content; horizontal cards are tappable; earned/locked milestone details work; the inline game cards navigate directly to Rail Adventure and Rail Rush. When a journey is not active, the hub remains visible with one activation CTA. Journey completion unlocks achievement rewards, not game access.
 
 ### Page 5 — Achievement Unlocked
 
@@ -185,8 +187,8 @@ Named gradients from the palette:
 
 - Full-screen deep-purple game surface with an internal status bar, compact title bar, and very limited chrome.
 - Page 6 Rail Adventure: clean garage and KM-plus-coin skin shop, score/coin HUD, three city scenes, obstacles/coins, jump/boost/contextual-down controls.
-- Page 7 Puzzle Jalur: objective banner, train-to-station scene, 4 × 4 rail-tile board, moves/hint/reward row, Run Train CTA.
-- In this project phase these are documented only; later they should be local video players with play, pause, replay, error, and back controls—not playable games.
+- Rail Rush: campaign dashboard, objective banner, city journey strip, 4 × 4 rotating rail-tile board, timer/hint/combo row, validation CTA, result overlay, and Daily Rail.
+- Rail Adventure and Rail Rush are fully playable local experiences. The supplied MP4 files remain reference material only and are not runtime placeholders.
 
 ## Responsive and accessibility rules
 

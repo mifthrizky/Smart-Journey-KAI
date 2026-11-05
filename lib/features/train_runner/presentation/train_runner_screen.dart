@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/state/demo_state.dart';
+import '../../../shared/widgets/rail_loading_indicator.dart';
 import '../domain/rail_adventure_catalog.dart';
 import '../domain/train_runner_world.dart';
 import 'train_runner_game.dart';
@@ -28,6 +29,8 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
   RunnerSnapshot _snapshot = const RunnerSnapshot(
     score: 0,
     tickets: 0,
+    successfulDucks: 0,
+    obstaclesBroken: 0,
     canBoost: true,
     isBoosting: false,
     boostRemaining: 0,
@@ -91,6 +94,34 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
   void _onSnapshot(RunnerSnapshot snapshot) {
     if (!mounted) return;
     setState(() => _snapshot = snapshot);
+    if (!_showLobby) _claimCompletedMissions(snapshot);
+  }
+
+  void _claimCompletedMissions(RunnerSnapshot snapshot) {
+    final controller = ref.read(demoControllerProvider.notifier);
+    for (final mission in railAdventureMissions) {
+      if (!mission.isCompleted(
+        score: snapshot.score,
+        coins: snapshot.tickets,
+        successfulDucks: snapshot.successfulDucks,
+        obstaclesBroken: snapshot.obstaclesBroken,
+      )) {
+        continue;
+      }
+      if (!controller.completeRailAdventureMission(mission.id)) continue;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                '${mission.title} selesai · +${mission.rewardCoins} coin',
+              ),
+            ),
+          );
+      });
+    }
   }
 
   void _onCue(RunnerCue cue) {
@@ -229,7 +260,7 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go(AppRoutes.jelajahPath);
+      context.go(AppRoutes.jelajahExploreLocation);
     }
   }
 
@@ -258,6 +289,10 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(demoControllerProvider);
+    final activeMission = nextRailAdventureMission(
+      state.completedRailAdventureMissionIds,
+    );
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
@@ -286,14 +321,22 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
                           onPause: _pause,
                         ),
                         _ScoreHud(snapshot: _snapshot, compact: compact),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 6),
+                        _RunnerMissionStrip(
+                          snapshot: _snapshot,
+                          mission: activeMission,
+                          completedCount:
+                              state.completedRailAdventureMissionIds.length,
+                        ),
+                        const SizedBox(height: 6),
                         Expanded(
                           child: ClipRect(
                             child: GameWidget<TrainRunnerGame>(
                               game: _game,
-                              loadingBuilder: (_) => const ColoredBox(
+                              loadingBuilder: (_) => const RailLoadingIndicator(
                                 key: Key('runner-game-loading'),
-                                color: Color(0xFF17233D),
+                                variant: RailLoadingVariant.game,
+                                label: 'Menyiapkan lintasan',
                               ),
                             ),
                           ),
@@ -323,8 +366,8 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
                     if (_paused)
                       _GameOverlay(
                         key: const Key('runner-pause-overlay'),
-                        title: 'Game Paused',
-                        subtitle: 'Your run is safe. Ready to continue?',
+                        title: 'Game Dijeda',
+                        subtitle: 'Progres run tersimpan. Siap melanjutkan?',
                         primaryLabel: 'RESUME',
                         primaryIcon: Icons.play_arrow_rounded,
                         onPrimary: _resume,
@@ -337,7 +380,7 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
                     if (_gameOver)
                       _GameOverlay(
                         key: const Key('runner-game-over-overlay'),
-                        title: 'Run Complete',
+                        title: 'Run Selesai',
                         subtitle:
                             '${_snapshot.score} points · ${_snapshot.tickets} coins collected',
                         primaryLabel: 'PLAY AGAIN',
@@ -409,7 +452,7 @@ class _RailAdventureLobby extends ConsumerWidget {
       color: const Color(0xFF071A35),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final compact = constraints.maxHeight < 820;
+          final compact = constraints.maxHeight < 880;
           return DecoratedBox(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -468,7 +511,12 @@ class _RailAdventureLobby extends ConsumerWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  SizedBox(height: compact ? 8 : 14),
+                  SizedBox(height: compact ? 7 : 11),
+                  _RailRouteProgress(
+                    score: state.trainRunnerBestScore,
+                    completedMissionIds: state.completedRailAdventureMissionIds,
+                  ),
+                  SizedBox(height: compact ? 8 : 12),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
@@ -716,6 +764,188 @@ class _LobbyMetric extends StatelessWidget {
   }
 }
 
+class _RailRouteProgress extends StatelessWidget {
+  const _RailRouteProgress({
+    required this.score,
+    required this.completedMissionIds,
+  });
+
+  final int score;
+  final Set<String> completedMissionIds;
+
+  @override
+  Widget build(BuildContext context) {
+    const stops = [('Jakarta', 0), ('Cirebon', 4000), ('Yogyakarta', 8000)];
+    return Container(
+      key: const Key('rail-adventure-route-progress'),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 9),
+      decoration: BoxDecoration(
+        color: const Color(0x0FFFFFFF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x20FFFFFF)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: List.generate(5, (index) {
+              if (index.isOdd) {
+                final reached = score >= stops[(index + 1) ~/ 2].$2;
+                return Expanded(
+                  child: Container(
+                    height: 2,
+                    color: reached
+                        ? const Color(0xFF65B3FF)
+                        : const Color(0x345F7A9D),
+                  ),
+                );
+              }
+              final stopIndex = index ~/ 2;
+              final reached = score >= stops[stopIndex].$2;
+              return Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: reached
+                      ? const Color(0xFF65B3FF)
+                      : const Color(0xFF1A3558),
+                  border: Border.all(color: const Color(0xFF9ECFFF)),
+                ),
+                child: reached
+                    ? const Icon(
+                        Icons.check_rounded,
+                        size: 12,
+                        color: Colors.white,
+                      )
+                    : null,
+              );
+            }),
+          ),
+          const SizedBox(height: 5),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Jakarta', style: _routeLabelStyle),
+              Text('Cirebon', style: _routeLabelStyle),
+              Text('Yogyakarta', style: _routeLabelStyle),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Row(
+            children: [
+              const Icon(
+                Icons.flag_outlined,
+                size: 15,
+                color: Color(0xFFFFD16A),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  nextRailAdventureMission(
+                        completedMissionIds,
+                      )?.objectiveLabel ??
+                      'Semua misi kota selesai · kejar rekor baru',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFFC5D7ED),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static const _routeLabelStyle = TextStyle(
+    color: Color(0xFFAFC4DE),
+    fontSize: 8,
+    fontWeight: FontWeight.w700,
+  );
+}
+
+class _RunnerMissionStrip extends StatelessWidget {
+  const _RunnerMissionStrip({
+    required this.snapshot,
+    required this.mission,
+    required this.completedCount,
+  });
+
+  final RunnerSnapshot snapshot;
+  final RailAdventureMission? mission;
+  final int completedCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = mission;
+    final progress = current == null
+        ? 1.0
+        : (snapshot.score / current.targetScore).clamp(0.0, 1.0);
+    return Container(
+      key: const Key('runner-mission-strip'),
+      height: 38,
+      margin: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 11),
+      decoration: BoxDecoration(
+        color: const Color(0x19173561),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: const Color(0x297FB7FF)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            current == null ? Icons.verified_rounded : Icons.flag_outlined,
+            size: 17,
+            color: const Color(0xFFFFD36B),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  current?.title ?? 'Semua misi kota selesai',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 3,
+                    backgroundColor: const Color(0x2AFFFFFF),
+                    valueColor: const AlwaysStoppedAnimation(Color(0xFF69BAFF)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 9),
+          Text(
+            '$completedCount/3',
+            style: const TextStyle(
+              color: Color(0xFFC8DBF2),
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CityTransitionLabel extends StatelessWidget {
   const _CityTransitionLabel({required this.city});
 
@@ -763,7 +993,7 @@ class _RunnerToolbar extends StatelessWidget {
         child: Row(
           children: [
             IconButton(
-              tooltip: 'Back to Jelajah Nusantara',
+              tooltip: 'Kembali ke Jelajah Nusantara',
               onPressed: onBack,
               icon: const Icon(Icons.arrow_back_ios_new_rounded),
               color: AppColors.white,
@@ -786,7 +1016,7 @@ class _RunnerToolbar extends StatelessWidget {
             ),
             IconButton.filled(
               key: const Key('runner-pause-button'),
-              tooltip: 'Pause game',
+              tooltip: 'Jeda game',
               onPressed: onPause,
               icon: const Icon(Icons.pause_rounded, size: 21),
               style: IconButton.styleFrom(
@@ -924,7 +1154,7 @@ class _RunnerControls extends StatelessWidget {
         children: [
           _RoundGameButton(
             key: const Key('runner-jump-button'),
-            tooltip: 'Jump',
+            tooltip: 'Lompat',
             icon: Icons.arrow_upward_rounded,
             size: buttonSize,
             onPressed: onJump,
@@ -1137,10 +1367,10 @@ class _TutorialHint extends StatelessWidget {
         border: Border.all(color: const Color(0x527D9CFF)),
       ),
       child: Text(switch (step) {
-        RunnerTutorialStep.jump => 'Tap ↑ when the barrier gets close',
-        RunnerTutorialStep.collect => 'Follow the coin arc',
-        RunnerTutorialStep.duck => 'Hold ↓ to duck under the signal',
-        RunnerTutorialStep.boost => 'Boost breaks barriers',
+        RunnerTutorialStep.jump => 'Tap ↑ saat rintangan mendekat',
+        RunnerTutorialStep.collect => 'Ikuti lengkungan coin',
+        RunnerTutorialStep.duck => 'Tahan ↓ untuk merunduk di bawah sinyal',
+        RunnerTutorialStep.boost => 'Boost menghancurkan rintangan',
         RunnerTutorialStep.complete => '',
       }, style: const TextStyle(color: AppColors.white, fontSize: 11)),
     );
@@ -1238,7 +1468,7 @@ class _GameOverlay extends StatelessWidget {
               ),
               TextButton(onPressed: onSecondary, child: Text(secondaryLabel)),
               IconButton(
-                tooltip: 'Exit game',
+                tooltip: 'Keluar dari game',
                 onPressed: onExit,
                 icon: const Icon(Icons.close_rounded),
                 color: const Color(0xFFC7BDF7),

@@ -42,12 +42,14 @@ void main() {
 
     expect(find.text('ACHIEVEMENT UNLOCKED'), findsOneWidget);
     expect(container.read(demoControllerProvider).distanceKm, 942);
-    await tester.tap(find.byTooltip('Close achievement'));
+    await tester.tap(find.byTooltip('Tutup achievement'));
     await tester.pumpAndSettle();
 
-    expect(find.text('942 / 1000 KM'), findsOneWidget);
-    await _openYogyakartaStage(tester);
-    await tester.tap(find.text('Rail Adventure'));
+    expect(find.text('Koleksi Rina'), findsOneWidget);
+    await tester.tap(find.text('Eksplorasi'));
+    await tester.pumpAndSettle();
+    await _showGameHub(tester);
+    await tester.tap(find.byKey(const Key('game-hub-rail-adventure')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 20));
     await tester.pump();
@@ -59,11 +61,11 @@ void main() {
     expect(find.byKey(const Key('runner-jump-button')), findsOneWidget);
     await tester.tap(find.byKey(const Key('runner-jump-button')));
     await tester.pump(const Duration(milliseconds: 60));
-    await tester.tap(find.byTooltip('Back to Jelajah Nusantara'));
+    await tester.tap(find.byTooltip('Kembali ke Jelajah Nusantara'));
     await tester.pumpAndSettle();
 
-    await _openYogyakartaStage(tester);
-    await tester.tap(find.text('Rail Rush'));
+    await _showGameHub(tester);
+    await tester.tap(find.byKey(const Key('game-hub-rail-rush')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 20));
     await tester.pump();
@@ -72,22 +74,19 @@ void main() {
     await tester.tap(find.byTooltip('Kembali ke Jelajah'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Yogyakarta Stage'), findsOneWidget);
+    expect(find.text('Game Perjalanan'), findsOneWidget);
     expect(container.read(demoControllerProvider).isJourneyComplete, isTrue);
     expect(tester.takeException(), isNull);
   });
 }
 
-Future<void> _openYogyakartaStage(WidgetTester tester) async {
-  final stage = find.text('Yogyakarta Stage');
+Future<void> _showGameHub(WidgetTester tester) async {
+  final hub = find.text('Game Perjalanan');
   await tester.scrollUntilVisible(
-    stage,
+    hub,
     450,
     scrollable: find.byType(Scrollable).first,
   );
-  await tester.drag(find.byType(Scrollable).first, const Offset(0, -140));
-  await tester.pumpAndSettle();
-  await tester.tap(stage);
   await tester.pumpAndSettle();
   expect(find.text('Rail Adventure'), findsOneWidget);
   expect(find.text('Rail Rush'), findsOneWidget);

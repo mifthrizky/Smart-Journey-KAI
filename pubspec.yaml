@@ -1,7 +1,7 @@
 name: jelajah_nusantara
 description: "A polished frontend prototype for the Jelajah Nusantara railway journey ecosystem."
 publish_to: 'none'
-version: 0.1.0
+version: 1.0.0+1
 
 environment:
   sdk: ^3.10.7
@@ -24,24 +24,54 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/
-    - assets/images/home/
-    - assets/images/assistant/
-    - assets/images/live_journey/
-    - assets/images/achievement/
-    - assets/images/jelajah/
-    - assets/images/jelajah/badges/
-    - assets/images/jelajah/explore/
-    - assets/images/games/train_runner/
-    - assets/images/games/train_runner/v2/
-    - assets/images/games/train_runner/v3/skins/
-    - assets/images/games/train_runner/v3/themes/
-    - assets/images/games/train_runner/v3/obstacles/
-    - assets/images/games/puzzle_jalur/
-    - assets/audio/
-    - assets/audio/games/train_runner/
-    - assets/audio/games/puzzle_jalur/
-    - assets/vectors/
+    - assets/images/home/home_header_scene.webp
+    - assets/images/home/jelajah_promo_train.webp
+    - assets/images/assistant/loko_companion_v2.webp
+    - assets/images/live_journey/live_header_scene.webp
+    - assets/images/live_journey/conductor_avatar.webp
+    - assets/images/live_journey/java_map_base.webp
+    - assets/images/loading/jelajah_loading_train.webp
+    - assets/images/achievement/achievement_scene.webp
+    - assets/images/achievement/yogyakarta_medallion.webp
+    - assets/images/jelajah/badges/first_tracks.webp
+    - assets/images/jelajah/badges/java_pathfinder.webp
+    - assets/images/jelajah/badges/island_voyager.webp
+    - assets/images/jelajah/badges/nusantara_master.webp
+    - assets/images/jelajah/explore/west_java.webp
+    - assets/images/jelajah/explore/mudik_journey.webp
+    - assets/images/jelajah/explore/hidden.webp
+    - assets/images/games/train_runner/v3/skins/pelopor.webp
+    - assets/images/games/train_runner/v3/skins/lintas_jawa.webp
+    - assets/images/games/train_runner/v3/skins/argo_swift.webp
+    - assets/images/games/train_runner/v3/skins/gajah_power.webp
+    - assets/images/games/train_runner/v3/skins/karya_nusantara.webp
+    - assets/images/games/train_runner/v3/themes/jakarta_far.webp
+    - assets/images/games/train_runner/v3/themes/jakarta_mid.webp
+    - assets/images/games/train_runner/v3/themes/cirebon_far.webp
+    - assets/images/games/train_runner/v3/themes/cirebon_mid.webp
+    - assets/images/games/train_runner/v3/themes/yogyakarta_far.webp
+    - assets/images/games/train_runner/v3/themes/yogyakarta_mid.webp
+    - assets/images/games/train_runner/v4/rail_ballast_texture.webp
+    - assets/images/games/train_runner/v4/ground_barrier.webp
+    - assets/images/games/train_runner/v4/overhead_barrier.webp
+    - assets/images/games/puzzle_jalur/v2/rail_rush_locomotive.webp
+    - assets/images/games/puzzle_jalur/v2/level_1_scene.webp
+    - assets/images/games/puzzle_jalur/v2/level_2_scene.webp
+    - assets/images/games/puzzle_jalur/v2/level_3_scene.webp
+    - assets/images/games/puzzle_jalur/v2/level_4_scene.webp
+    - assets/images/games/puzzle_jalur/v2/level_5_scene.webp
+    - assets/audio/games/train_runner/green_hills_arrival_web.mp3
+    - assets/audio/games/train_runner/boost.wav
+    - assets/audio/games/train_runner/coin.wav
+    - assets/audio/games/train_runner/collision.wav
+    - assets/audio/games/train_runner/jump.wav
+    - assets/audio/games/train_runner/landing.wav
+    - assets/audio/games/puzzle_jalur/puzzle_ambience.mp3
+    - assets/audio/games/puzzle_jalur/hint.wav
+    - assets/audio/games/puzzle_jalur/invalid.wav
+    - assets/audio/games/puzzle_jalur/rotate.wav
+    - assets/audio/games/puzzle_jalur/success.wav
+    - assets/audio/games/puzzle_jalur/train.wav
 
   fonts:
     - family: Nunito

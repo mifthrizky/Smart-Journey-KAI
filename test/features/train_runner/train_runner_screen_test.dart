@@ -35,6 +35,10 @@ void main() {
       expect(find.byKey(const Key('rail-adventure-lobby')), findsOneWidget);
       expect(find.text('Rail Adventure'), findsOneWidget);
       expect(
+        find.byKey(const Key('rail-adventure-route-progress')),
+        findsOneWidget,
+      );
+      expect(
         find.text('Capai KM Jelajah, lalu beli skin dengan coin permainan'),
         findsOneWidget,
       );
@@ -63,6 +67,7 @@ void main() {
       expect(find.textContaining('RAIL ADVENTURE'), findsOneWidget);
       expect(find.byKey(const Key('runner-score')), findsOneWidget);
       expect(find.byKey(const Key('runner-ticket-count')), findsOneWidget);
+      expect(find.byKey(const Key('runner-mission-strip')), findsOneWidget);
       expect(find.byKey(const Key('runner-jump-button')), findsOneWidget);
       expect(find.byKey(const Key('runner-boost-button')), findsOneWidget);
       expect(find.byKey(const Key('runner-fast-fall-button')), findsOneWidget);

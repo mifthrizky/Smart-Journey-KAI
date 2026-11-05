@@ -60,11 +60,47 @@ class RailRushLevel {
     required this.city,
     required this.path,
     required this.baseBoard,
+    required this.sceneAsset,
   });
   final int id;
   final String city;
   final List<int> path;
   final List<RailRushTile> baseBoard;
+  final String sceneAsset;
+}
+
+class RailRushBrokenEdge {
+  const RailRushBrokenEdge({
+    required this.tileIndex,
+    required this.direction,
+    this.neighborIndex,
+  });
+
+  final int tileIndex;
+  final TrackDirection direction;
+  final int? neighborIndex;
+}
+
+class RailRushRouteAnalysis {
+  const RailRushRouteAnalysis({
+    required this.reachableTiles,
+    required this.brokenEdges,
+    required this.finalPath,
+  });
+
+  final Set<int> reachableTiles;
+  final List<RailRushBrokenEdge> brokenEdges;
+  final List<int>? finalPath;
+
+  bool get isValid => finalPath != null;
+  Set<int> get brokenTileIndices {
+    final result = {for (final edge in brokenEdges) edge.tileIndex};
+    for (final edge in brokenEdges) {
+      final neighbor = edge.neighborIndex;
+      if (neighbor != null) result.add(neighbor);
+    }
+    return result;
+  }
 }
 
 class RailRushPerformance {
@@ -126,6 +162,9 @@ class RailRushBoardState {
     return null;
   }
 
+  int clockwiseTurnsToSolution(int index) =>
+      (tiles[index].solutionRotation - tiles[index].rotation + 4) % 4;
+
   List<int>? validate() => validateRoute(tiles);
   Set<int> brokenTiles() => findBrokenTiles(tiles, level);
 }
@@ -153,58 +192,92 @@ List<int>? validateRoute(
   List<RailRushTile> board, {
   int start = 0,
   int goal = 15,
+}) => analyzeRoute(board, start: start, goal: goal).finalPath;
+
+RailRushRouteAnalysis analyzeRoute(
+  List<RailRushTile> board, {
+  int start = 0,
+  int goal = 15,
 }) {
-  if (board.length != 16 ||
-      board[start].connections & TrackDirection.west.bit == 0 ||
-      board[goal].connections & TrackDirection.east.bit == 0) {
-    return null;
+  if (board.length != 16) {
+    return const RailRushRouteAnalysis(
+      reachableTiles: {},
+      brokenEdges: [],
+      finalPath: null,
+    );
+  }
+  final brokenEdges = <RailRushBrokenEdge>[];
+  final hasEntrance = board[start].connections & TrackDirection.west.bit != 0;
+  if (!hasEntrance) {
+    brokenEdges.add(
+      RailRushBrokenEdge(tileIndex: start, direction: TrackDirection.west),
+    );
+    return RailRushRouteAnalysis(
+      reachableTiles: const {},
+      brokenEdges: brokenEdges,
+      finalPath: null,
+    );
   }
   final queue = Queue<int>()..add(start);
   final previous = <int, int?>{start: null};
   while (queue.isNotEmpty) {
     final current = queue.removeFirst();
-    if (current == goal) {
-      final route = <int>[];
-      int? cursor = current;
-      while (cursor != null) {
-        route.add(cursor);
-        cursor = previous[cursor];
-      }
-      return route.reversed.toList(growable: false);
-    }
     for (final direction in TrackDirection.values) {
       if (board[current].connections & direction.bit == 0) continue;
       final next = getNeighbor(current, direction);
-      if (next == null ||
-          previous.containsKey(next) ||
-          board[next].connections & direction.opposite.bit == 0) {
+      final isExpectedExit =
+          current == goal && direction == TrackDirection.east;
+      final isExpectedEntrance =
+          current == start && direction == TrackDirection.west;
+      if (next == null) {
+        if (!isExpectedExit && !isExpectedEntrance) {
+          brokenEdges.add(
+            RailRushBrokenEdge(tileIndex: current, direction: direction),
+          );
+        }
+        continue;
+      }
+      if (board[next].connections & direction.opposite.bit == 0) {
+        brokenEdges.add(
+          RailRushBrokenEdge(
+            tileIndex: current,
+            direction: direction,
+            neighborIndex: next,
+          ),
+        );
+        continue;
+      }
+      if (previous.containsKey(next)) {
         continue;
       }
       previous[next] = current;
       queue.add(next);
     }
   }
-  return null;
+  final hasExit = board[goal].connections & TrackDirection.east.bit != 0;
+  List<int>? route;
+  if (previous.containsKey(goal) && hasExit) {
+    final result = <int>[];
+    int? cursor = goal;
+    while (cursor != null) {
+      result.add(cursor);
+      cursor = previous[cursor];
+    }
+    route = result.reversed.toList(growable: false);
+  } else if (previous.containsKey(goal) && !hasExit) {
+    brokenEdges.add(
+      RailRushBrokenEdge(tileIndex: goal, direction: TrackDirection.east),
+    );
+  }
+  return RailRushRouteAnalysis(
+    reachableTiles: previous.keys.toSet(),
+    brokenEdges: brokenEdges,
+    finalPath: route,
+  );
 }
 
 Set<int> findBrokenTiles(List<RailRushTile> board, RailRushLevel level) {
-  final broken = <int>{};
-  final visited = <int>{0};
-  final queue = Queue<int>()..add(0);
-  while (queue.isNotEmpty) {
-    final current = queue.removeFirst();
-    for (final direction in TrackDirection.values) {
-      if (board[current].connections & direction.bit == 0) continue;
-      final next = getNeighbor(current, direction);
-      if (next == null) continue;
-      if (board[next].connections & direction.opposite.bit == 0) {
-        broken.add(current);
-        if (!board[next].isEmpty) broken.add(next);
-      } else if (visited.add(next)) {
-        queue.add(next);
-      }
-    }
-  }
+  final broken = analyzeRoute(board).brokenTileIndices;
   broken.addAll(level.path.where((index) => !board[index].isCorrect));
   return broken;
 }
@@ -351,7 +424,13 @@ RailRushLevel _makeLevel(int id, String city, List<int> path, Set<int> empty) {
       onSolutionPath: false,
     );
   });
-  return RailRushLevel(id: id, city: city, path: path, baseBoard: tiles);
+  return RailRushLevel(
+    id: id,
+    city: city,
+    path: path,
+    baseBoard: tiles,
+    sceneAsset: 'assets/images/games/puzzle_jalur/v2/level_${id}_scene.webp',
+  );
 }
 
 final List<RailRushLevel> railRushLevels = [

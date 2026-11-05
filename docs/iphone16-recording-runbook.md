@@ -33,7 +33,15 @@ cleanly.
 
 The launcher compiles with `RECORDING_MODE=true`. This mode changes no app
 state or public route: it constrains the navigator to `393x852` and scales that
-logical viewport to the available capture canvas.
+logical viewport to the available capture canvas. It also preserves the full
+1.4-second branded startup journey so the loading sequence can be captured
+consistently.
+
+The startup uses the Cinematic Departure composition on both surfaces. The Web
+boot shell sizes its content fluidly for the `1080x2340` capture canvas, while
+Flutter renders the train at 260–292 logical px in the fixed `393x852`
+viewport. Keep the whole opening take so the HTML-to-Flutter handoff can be
+checked for a scale jump or white frame.
 
 For visual inspection in detached Chrome DevTools, select:
 

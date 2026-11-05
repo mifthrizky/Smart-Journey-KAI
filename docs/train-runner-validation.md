@@ -2,7 +2,7 @@
 
 ## Outcome
 
-Rail Adventure is a playable Flame vertical slice with a garage-first flow, five session-persistent skins, a local coin wallet, contextual Down control, stable audio session, forgiving collision, and three score-driven travel scenes. The compatible route remains `/games/train-runner`; Puzzle Jalur and unrelated screens were not changed during this pass.
+Rail Adventure is a playable Flame vertical slice with a garage-first flow, five session-persistent skins, a local coin wallet, contextual Down control, stable audio session, forgiving collision, three score-driven travel scenes, and three persistent city missions. The compatible route remains `/games/train-runner`; Rail Rush and unrelated screens were not changed during this code milestone.
 
 ## v3 acceptance notes
 
@@ -11,10 +11,12 @@ Rail Adventure is a playable Flame vertical slice with a garage-first flow, five
 - Ground Down ducks; airborne Down fast-drops. Overhead obstacles validate ducking.
 - Boost uses a circular control, eased entry/exit, subtle trails, and one-time obstacle break rewards.
 - Route entry opens the garage; Pelopor is free while the other skins require a Jelajah KM threshold and coin payment.
-- Score thresholds select Jakarta (0), Cirebon (4,000), and Yogyakarta (8,000+) with a 1.6 second eased crossfade and short city label.
+- Score thresholds select Jakarta (0), Cirebon (4,000), and Yogyakarta (8,000+) with a true 1.4-second eased crossfade and short city label.
+- Lobby and HUD expose a native `Jakarta → Cirebon → Yogyakarta` route bar plus one active mission objective.
+- Jakarta Explorer, Cirebon Navigator, and Yogyakarta Express award `+5`, `+10`, and `+15` game coins exactly once. Successful overhead ducks and Boost destruction are counted per run.
 - The start action is enabled only when the previewed skin is both owned and equipped; previewing a locked or unequipped skin cannot silently start with another character.
 - Ground and overhead barriers share the same blue-metal and orange-white material language. The overhead version now uses a dedicated transparent gantry sprite, so it no longer embeds a complete ground barrier inside a second frame.
-- Best score, best coin run, wallet balance, owned skins, and selected skin persist for the current application session only.
+- Best score, best coin run, wallet balance, owned skins, selected skin, and completed mission IDs persist locally. Legacy `bestTickets` snapshots remain readable as best coins.
 
 ## Gameplay model
 
@@ -41,6 +43,8 @@ Boost feedback uses a small forward shift, four tapered trails, a thin rim, fast
 - Midground: sparse low dark-blue trees and rooftops in the same art direction, transparent upper canvas, no landmarks or gameplay objects.
 - Train: compact right-facing white modern commuter train, blue windows, restrained orange and blue stripes, transparent background, no text or operator logo.
 - Barrier: compact orange-white railway barrier with blue legs, transparent background, clean silhouette and no text.
+
+The v4 foreground pass uses user-selected concept A. Its bright polished 2D material family was separated into a scrolling ballast texture, ground barrier, and matching overhead barrier under `assets/images/games/train_runner/v4/`; sleepers and steel rails remain native so foreground speed stays deterministic.
 
 ## Automated validation
 

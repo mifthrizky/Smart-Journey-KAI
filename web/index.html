@@ -18,21 +18,320 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Every journey becomes part of your story with Jelajah Nusantara.">
+  <meta name="theme-color" content="#24116D">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Jelajah Nusantara — Smart Journey">
+  <meta property="og:description" content="Prototype perjalanan pintar, pendamping kontekstual, loyalty, dan gamifikasi Jelajah Nusantara.">
+  <meta property="og:image" content="icons/Icon-512.png">
+  <meta property="og:locale" content="id_ID">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Jelajah Nusantara">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>Jelajah Nusantara</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #24116d;
+    }
+
+    #jelajah-boot-shell {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 68% 18%, rgba(159, 98, 236, .52), transparent 42%),
+        radial-gradient(circle at 28% 68%, rgba(47, 85, 231, .2), transparent 38%),
+        #24116d;
+      transition: opacity 180ms ease-out;
+    }
+
+    #jelajah-boot-shell.boot-ready {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .boot-content {
+      width: min(90vw, 860px);
+      max-height: 100dvh;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    .boot-mark {
+      width: clamp(60px, 12vw, 128px);
+      height: clamp(60px, 12vw, 128px);
+      margin: 0 auto clamp(14px, 2vw, 24px);
+      border: 1.5px solid rgba(255, 255, 255, .8);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, .07);
+      box-shadow: 0 0 42px rgba(47, 85, 231, .2);
+      font-size: clamp(28px, 6vw, 64px);
+    }
+
+    .boot-title {
+      margin: 0;
+      font-size: clamp(32px, 7vw, 72px);
+      line-height: 1.04;
+      letter-spacing: clamp(-2px, -.1vw, -.8px);
+      font-weight: 700;
+    }
+
+    .boot-subtitle {
+      margin: clamp(7px, 1vw, 12px) 0 0;
+      color: #d9d4f6;
+      font-size: clamp(14px, 2.6vw, 28px);
+      line-height: 1.35;
+    }
+
+    .boot-scene {
+      position: relative;
+      height: clamp(260px, 34vh, 520px);
+      margin: clamp(18px, 3vh, 48px) 0 4px;
+      overflow: hidden;
+    }
+
+    .boot-landscape,
+    .boot-landscape::before,
+    .boot-landscape::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 21%;
+      height: 52%;
+      background: rgba(255, 255, 255, .055);
+      clip-path: polygon(0 74%, 13% 38%, 24% 67%, 39% 18%, 55% 70%, 72% 34%, 87% 66%, 100% 42%, 100% 100%, 0 100%);
+    }
+
+    .boot-landscape::before {
+      bottom: -12%;
+      height: 92%;
+      background: rgba(14, 7, 56, .22);
+      clip-path: polygon(0 64%, 18% 38%, 34% 69%, 57% 25%, 74% 62%, 90% 42%, 100% 54%, 100% 100%, 0 100%);
+    }
+
+    .boot-landscape::after {
+      left: 71%;
+      right: auto;
+      bottom: 23%;
+      width: 18%;
+      height: 34%;
+      background: rgba(255, 255, 255, .09);
+      clip-path: polygon(0 100%, 0 58%, 14% 58%, 14% 42%, 28% 42%, 28% 24%, 42% 24%, 50% 0, 58% 24%, 72% 24%, 72% 42%, 86% 42%, 86% 58%, 100% 58%, 100% 100%);
+    }
+
+    .boot-haze {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 16%;
+      height: 38%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(151, 185, 255, .2), transparent 68%);
+      filter: blur(10px);
+    }
+
+    .boot-track-bed {
+      position: absolute;
+      left: 2%;
+      right: 2%;
+      bottom: 16%;
+      height: 17%;
+      border-top: clamp(3px, .5vw, 6px) solid rgba(218, 231, 255, .72);
+      border-bottom: clamp(3px, .5vw, 6px) solid rgba(184, 208, 255, .52);
+      background: repeating-linear-gradient(102deg, transparent 0 5.2%, rgba(131, 142, 193, .42) 5.4% 6%, transparent 6.2% 10%);
+      box-shadow: 0 18px 38px rgba(6, 3, 31, .32);
+      transform: perspective(420px) rotateX(54deg);
+      transform-origin: center top;
+    }
+
+    .boot-train-stage {
+      position: absolute;
+      left: 50%;
+      bottom: 23%;
+      width: clamp(250px, 70vw, 680px);
+      aspect-ratio: 640 / 266;
+      transform: translateX(-50%);
+      animation: boot-arrive 1.05s cubic-bezier(.22, .8, .28, 1) both;
+      filter: drop-shadow(0 22px 16px rgba(7, 3, 37, .3));
+    }
+
+    .boot-train-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 140ms ease-out;
+    }
+
+    .boot-train-stage.asset-ready .boot-train-art { opacity: 1; }
+    .boot-train-stage.asset-ready .boot-train-fallback { opacity: 0; }
+
+    .boot-train-fallback {
+      position: absolute;
+      left: 3%;
+      right: 3%;
+      bottom: 16%;
+      height: 55%;
+      border-radius: 32% 44% 16% 18%;
+      background: #fff;
+      border-bottom: clamp(10px, 2vw, 22px) solid #2f55e7;
+      transition: opacity 140ms ease-out;
+    }
+
+    .boot-train-fallback::before {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 12%;
+      top: 24%;
+      height: 28%;
+      border-radius: 14px;
+      background: #18377d;
+      box-shadow: 0 clamp(22px, 4vw, 42px) 0 clamp(-8px, -1vw, -3px) #f98138;
+    }
+
+    .boot-progress {
+      position: relative;
+      width: min(88%, 680px);
+      height: clamp(22px, 3vw, 32px);
+      margin: 0 auto;
+    }
+
+    .boot-progress::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: clamp(2px, .28vw, 4px);
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7aa8ff, #fff 72%, rgba(255,255,255,.26) 72%);
+    }
+
+    .boot-node {
+      position: absolute;
+      top: 50%;
+      width: clamp(9px, 1.4vw, 16px);
+      height: clamp(9px, 1.4vw, 16px);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 clamp(5px, .8vw, 9px) rgba(255, 255, 255, .09);
+      transform: translate(-50%, -50%);
+    }
+
+    .boot-node:nth-child(1) { left: 0; }
+    .boot-node:nth-child(2) { left: 50%; }
+    .boot-node:nth-child(3) { left: 100%; background: #ffd970; }
+
+    .boot-label {
+      margin: clamp(9px, 1.5vw, 18px) 0 0;
+      color: #eae7ff;
+      font-size: clamp(14px, 2.7vw, 28px);
+      font-weight: 700;
+      letter-spacing: .12px;
+    }
+
+    @keyframes boot-arrive {
+      from { transform: translateX(calc(-50% - 4vw)); opacity: .4; }
+      to { transform: translateX(-50%); opacity: 1; }
+    }
+
+    @media (max-width: 520px) {
+      .boot-content { width: 100%; }
+      .boot-mark { width: 62px; height: 62px; font-size: 34px; margin-bottom: 16px; }
+      .boot-title { font-size: 34px; letter-spacing: -1px; }
+      .boot-subtitle { margin-top: 7px; font-size: 14px; }
+      .boot-scene { height: clamp(280px, 36vh, 330px); margin: 18px 0 4px; }
+      .boot-train-stage { width: clamp(260px, 72vw, 292px); }
+      .boot-progress { width: min(100%, 380px); height: 24px; }
+      .boot-node { width: 9px; height: 9px; box-shadow: 0 0 0 5px rgba(255, 255, 255, .09); }
+      .boot-label { margin-top: 9px; font-size: 14px; }
+    }
+
+    @media (max-height: 700px) and (orientation: portrait) {
+      .boot-content { padding-top: 14px; padding-bottom: 14px; }
+      .boot-mark { width: 48px; height: 48px; font-size: 28px; margin-bottom: 10px; }
+      .boot-title { font-size: 28px; }
+      .boot-subtitle { margin-top: 4px; font-size: 12px; }
+      .boot-scene { height: min(37vh, 230px); margin-top: 4px; }
+      .boot-label { margin-top: 6px; font-size: 12px; }
+    }
+
+    @media (orientation: landscape) {
+      .boot-content { width: min(72vw, 620px); }
+      .boot-mark { width: 64px; height: 64px; font-size: 30px; }
+      .boot-title { font-size: 38px; }
+      .boot-subtitle { font-size: 15px; }
+      .boot-scene { height: min(39vh, 250px); margin-top: 12px; }
+      .boot-train-stage { width: min(46vw, 420px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #jelajah-boot-shell { transition: none; }
+      .boot-train-stage { animation: none; transform: translateX(-50%); }
+      .boot-train-art, .boot-train-fallback { transition: none; }
+    }
+  </style>
 </head>
 <body>
+  <div id="jelajah-boot-shell" role="status" aria-live="polite" aria-label="Memuat Jelajah Nusantara">
+    <div class="boot-content">
+      <div class="boot-mark" aria-hidden="true">◈</div>
+      <h1 class="boot-title">Jelajah Nusantara</h1>
+      <p class="boot-subtitle">Setiap perjalanan menjadi bagian dari ceritamu</p>
+      <div class="boot-scene" aria-hidden="true">
+        <div class="boot-landscape"></div>
+        <div class="boot-haze"></div>
+        <div class="boot-track-bed"></div>
+        <div class="boot-train-stage">
+          <div class="boot-train-fallback"></div>
+          <img
+            class="boot-train-art"
+            src="assets/assets/images/loading/jelajah_loading_train.webp"
+            alt=""
+            onload="this.parentElement.classList.add('asset-ready')"
+          >
+        </div>
+      </div>
+      <div class="boot-progress" aria-hidden="true">
+        <span class="boot-node"></span>
+        <span class="boot-node"></span>
+        <span class="boot-node"></span>
+      </div>
+      <p class="boot-label">Menyiapkan perjalananmu</p>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      const shell = document.getElementById('jelajah-boot-shell');
+      if (!shell) return;
+      shell.classList.add('boot-ready');
+      window.setTimeout(function () { shell.remove(); }, 220);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+# Copy this file to android/key.properties, or provide the matching environment
+# variables when building a signed release. Never commit real secrets.
+storeFile=C:\\absolute\\path\\to\\jelajah-release.jks
+storePassword=change-me
+keyAlias=jelajah_release
+keyPassword=change-me
+
+# Environment alternatives:
+# JELAJAH_KEYSTORE_PATH
+# JELAJAH_STORE_PASSWORD
+# JELAJAH_KEY_ALIAS
+# JELAJAH_KEY_PASSWORD

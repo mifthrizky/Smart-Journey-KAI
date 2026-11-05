@@ -15,6 +15,8 @@ enum _RailRushView { dashboard, game }
 
 enum _GamePhase { ready, playing, running, success, failed }
 
+enum _TutorialStep { rotate, connectors, complete }
+
 class PuzzleJalurScreen extends ConsumerStatefulWidget {
   const PuzzleJalurScreen({super.key});
 
@@ -35,8 +37,11 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
   int _levelId = 1;
   bool _daily = false;
   int? _hintIndex;
+  int _hintTurns = 0;
   Set<int> _broken = {};
   List<int>? _route;
+  late RailRushRouteAnalysis _analysis;
+  _TutorialStep _tutorialStep = _TutorialStep.complete;
   int _keyboardIndex = 0;
 
   double get _remaining => 60 * (1 - _timerController.value);
@@ -48,6 +53,7 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _board = RailRushBoardState.seeded(railRushLevels.first, 1);
+    _analysis = analyzeRoute(_board.tiles);
     _timerController =
         AnimationController(vsync: this, duration: const Duration(seconds: 60))
           ..addStatusListener((status) {
@@ -124,15 +130,25 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
       _view = _RailRushView.game;
       _phase = _GamePhase.ready;
       _hintIndex = null;
+      _hintTurns = 0;
       _broken = {};
-      _route = null;
+      _analysis = analyzeRoute(_board.tiles);
+      _route = _analysis.finalPath;
+      _tutorialStep =
+          !_daily &&
+              effectiveLevel == 1 &&
+              !ref.read(demoControllerProvider).railRushTutorialSeen
+          ? _TutorialStep.rotate
+          : _TutorialStep.complete;
       _keyboardIndex = 0;
     });
     _audio.setEnabled(ref.read(demoControllerProvider).railRushEffectsEnabled);
   }
 
   void _ensureStarted() {
-    if (_phase != _GamePhase.ready) return;
+    if (_phase != _GamePhase.ready || _tutorialStep != _TutorialStep.complete) {
+      return;
+    }
     setState(() => _phase = _GamePhase.playing);
     _timerController.forward();
     unawaited(_audio.startAmbience());
@@ -144,24 +160,40 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
       _invalidFeedback({index});
       return;
     }
-    _ensureStarted();
+    final tutorialTarget = _tutorialTarget;
+    if (_tutorialStep == _TutorialStep.rotate && index != tutorialTarget) {
+      _invalidFeedback({index});
+      return;
+    }
+    if (_tutorialStep == _TutorialStep.complete) _ensureStarted();
     setState(() {
       _board.rotate(index);
       _hintIndex = null;
+      _hintTurns = 0;
       _broken = {};
-      _route = _board.validate();
+      _analysis = analyzeRoute(_board.tiles);
+      _route = _analysis.finalPath;
       _keyboardIndex = index;
+      if (_tutorialStep == _TutorialStep.rotate &&
+          _board.tiles[index].isCorrect) {
+        _tutorialStep = _TutorialStep.connectors;
+      }
     });
     unawaited(_audio.cue('rotate.wav'));
     if (_board.combo >= 2) HapticFeedback.selectionClick();
   }
 
   void _showHint() {
-    if (!_isInteractive || !_board.canUseHint) return;
+    if (!_isInteractive ||
+        !_board.canUseHint ||
+        _tutorialStep != _TutorialStep.complete) {
+      return;
+    }
     _ensureStarted();
     final hint = _board.useHint();
     setState(() {
       _hintIndex = hint;
+      _hintTurns = hint == null ? 0 : _board.clockwiseTurnsToSolution(hint);
       _broken = {};
     });
     unawaited(_audio.cue('hint.wav'));
@@ -169,7 +201,7 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
   }
 
   void _runTrain() {
-    if (!_isInteractive) return;
+    if (!_isInteractive || _tutorialStep != _TutorialStep.complete) return;
     _ensureStarted();
     final path = _board.validate();
     if (path == null) {
@@ -190,6 +222,20 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
     } else {
       _trainController.forward(from: 0);
     }
+  }
+
+  int? get _tutorialTarget {
+    if (_tutorialStep != _TutorialStep.rotate) return null;
+    for (final index in _board.level.path) {
+      if (!_board.tiles[index].isCorrect) return index;
+    }
+    return null;
+  }
+
+  void _completeTutorial() {
+    if (_tutorialStep != _TutorialStep.connectors) return;
+    ref.read(demoControllerProvider.notifier).markRailRushTutorialSeen();
+    setState(() => _tutorialStep = _TutorialStep.complete);
   }
 
   void _invalidFeedback(Set<int> broken) {
@@ -252,6 +298,9 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
           isDaily: _daily,
           dateUtc: _daily ? dailySeedUtc() : null,
         );
+    final bestMoves =
+        ref.read(demoControllerProvider).railRushBestMoves[_levelId] ??
+        _board.moves;
     setState(() => _phase = _GamePhase.success);
     unawaited(_audio.cue('success.wav'));
     await showDialog<void>(
@@ -261,6 +310,7 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
         level: _board.level,
         result: result,
         moves: _board.moves,
+        bestMoves: bestMoves,
         remaining: _remaining,
         combo: _board.maxCombo,
         daily: _daily,
@@ -299,7 +349,7 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
     } else if (context.canPop()) {
       context.pop();
     } else {
-      context.go(AppRoutes.jelajahPath);
+      context.go(AppRoutes.jelajahExploreLocation);
     }
   }
 
@@ -431,15 +481,22 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
                     onMission: () => _showMission(state),
                   ),
                   SizedBox(height: compact ? 5 : 8),
-                  _ObjectiveBanner(
-                    solved: _route != null,
-                    broken: _broken.isNotEmpty,
-                  ),
+                  if (_tutorialStep == _TutorialStep.complete)
+                    _ObjectiveBanner(
+                      solved: _route != null,
+                      broken: _broken.isNotEmpty,
+                    )
+                  else
+                    _TutorialCoachCard(
+                      step: _tutorialStep,
+                      onContinue: _completeTutorial,
+                    ),
                   SizedBox(height: compact ? 5 : 7),
                   _RushTimer(remaining: _remaining),
                   SizedBox(height: compact ? 5 : 7),
                   _JourneyScene(
                     city: _board.level.city,
+                    sceneAsset: _board.level.sceneAsset,
                     progress:
                         _phase == _GamePhase.running ||
                             _phase == _GamePhase.success
@@ -457,8 +514,11 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
                           child: _RotationBoard(
                             board: _board,
                             hintIndex: _hintIndex,
+                            hintTurns: _hintTurns,
+                            tutorialIndex: _tutorialTarget,
                             broken: _broken,
                             route: _route,
+                            analysis: _analysis,
                             keyboardIndex: _keyboardIndex,
                             trainProgress: _trainController.value,
                             onTap: _rotate,
@@ -498,6 +558,8 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
                       label: Text(
                         _phase == _GamePhase.running
                             ? 'KERETA BERJALAN'
+                            : _route == null
+                            ? 'PERIKSA JALUR'
                             : 'JALANKAN KERETA',
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
@@ -508,7 +570,11 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
                     children: [
                       Expanded(
                         child: Text(
-                          '${_daily ? 'DAILY' : 'CAMPAIGN'} · ${_phase == _GamePhase.ready ? 'PUTAR UBIN UNTUK MULAI' : 'RUSH DIMULAI'}',
+                          '${_daily ? 'DAILY' : 'CAMPAIGN'} · ${_tutorialStep != _TutorialStep.complete
+                              ? 'TUTORIAL AKTIF'
+                              : _phase == _GamePhase.ready
+                              ? 'PUTAR UBIN UNTUK MULAI'
+                              : 'RUSH DIMULAI'}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -632,6 +698,8 @@ class _RailRushDashboard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
+                const _HowToPlayCard(),
+                const SizedBox(height: 18),
                 const Text(
                   'RUTE CAMPAIGN',
                   style: TextStyle(
@@ -672,74 +740,162 @@ class _DashboardHero extends StatelessWidget {
   const _DashboardHero({required this.state});
   final DemoState state;
   @override
+  Widget build(BuildContext context) {
+    final scene =
+        railRushLevels[state.railRushLastLevel.clamp(1, railRushLevels.length) -
+                1]
+            .sceneAsset;
+    return Container(
+      height: 178,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        image: DecorationImage(
+          image: AssetImage(scene),
+          fit: BoxFit.cover,
+          opacity: .34,
+        ),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1A2A50), Color(0xFF21104F)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'JAKARTA  →  YOGYAKARTA',
+                style: TextStyle(
+                  color: Color(0xFFAFC7FF),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Putar rel.\nKalahkan waktu.',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 27,
+                  height: 1.05,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const Spacer(),
+              Row(
+                children: [
+                  _HeroChip(
+                    icon: Icons.star_rounded,
+                    label:
+                        '${state.railRushBestStars.values.fold<int>(0, (a, b) => a + b)}/15',
+                  ),
+                  const SizedBox(width: 8),
+                  _HeroChip(
+                    icon: Icons.speed_rounded,
+                    label:
+                        'Best ${state.railRushBestScores.values.fold<int>(0, math.max)}',
+                  ),
+                ],
+              ),
+            ],
+          ),
+          Positioned(
+            right: 2,
+            bottom: 2,
+            child: state.railRushBadgeUnlocked
+                ? const _RailPathfinderBadge(size: 72)
+                : const SizedBox(width: 104, child: _MiniTrain()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HowToPlayCard extends StatelessWidget {
+  const _HowToPlayCard();
+
+  @override
   Widget build(BuildContext context) => Container(
-    height: 178,
-    padding: const EdgeInsets.all(20),
+    padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(26),
-      image: const DecorationImage(
-        image: AssetImage(
-          'assets/images/games/puzzle_jalur/yogyakarta_station_strip.png',
-        ),
-        fit: BoxFit.cover,
-        opacity: .34,
-      ),
-      gradient: const LinearGradient(
-        colors: [Color(0xFF1A2A50), Color(0xFF21104F)],
-      ),
+      color: const Color(0x14FFFFFF),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0x24FFFFFF)),
     ),
-    child: Stack(
+    child: const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'JAKARTA  →  YOGYAKARTA',
-              style: TextStyle(
-                color: Color(0xFFAFC7FF),
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Putar rel.\nKalahkan waktu.',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 27,
-                height: 1.05,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const Spacer(),
-            Row(
-              children: [
-                _HeroChip(
-                  icon: Icons.star_rounded,
-                  label:
-                      '${state.railRushBestStars.values.fold<int>(0, (a, b) => a + b)}/15',
-                ),
-                const SizedBox(width: 8),
-                _HeroChip(
-                  icon: Icons.speed_rounded,
-                  label:
-                      'Best ${state.railRushBestScores.values.fold<int>(0, math.max)}',
-                ),
-              ],
-            ),
-          ],
+        Text(
+          'CARA BERMAIN',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            letterSpacing: .7,
+          ),
         ),
-        Positioned(
-          right: 2,
-          bottom: 2,
-          child: state.railRushBadgeUnlocked
-              ? const _RailPathfinderBadge(size: 72)
-              : const Icon(
-                  Icons.train_rounded,
-                  color: Color(0xFFF8F7FF),
-                  size: 62,
-                ),
+        SizedBox(height: 9),
+        _HowToStep(number: '1', text: 'Putar ubin rel 90°.'),
+        _HowToStep(
+          number: '2',
+          text: 'Cocokkan ujung rel dari START ke STASIUN.',
+        ),
+        _HowToStep(
+          number: '3',
+          text: 'Jalankan kereta setelah seluruh jalur siap.',
+          last: true,
+        ),
+      ],
+    ),
+  );
+}
+
+class _HowToStep extends StatelessWidget {
+  const _HowToStep({
+    required this.number,
+    required this.text,
+    this.last = false,
+  });
+
+  final String number;
+  final String text;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: last ? 0 : 7),
+    child: Row(
+      children: [
+        Container(
+          width: 22,
+          height: 22,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: Color(0xFF4D70EF),
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            number,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              color: Color(0xFFD8D5F0),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ],
     ),
@@ -1067,6 +1223,59 @@ class _TinyButton extends StatelessWidget {
   );
 }
 
+class _TutorialCoachCard extends StatelessWidget {
+  const _TutorialCoachCard({required this.step, required this.onContinue});
+
+  final _TutorialStep step;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final connectorStep = step == _TutorialStep.connectors;
+    return Container(
+      key: const Key('rail-rush-tutorial'),
+      constraints: const BoxConstraints(minHeight: 42),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEE9FF),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: const Color(0xFFBBA9FF)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            connectorStep
+                ? Icons.alt_route_rounded
+                : Icons.rotate_right_rounded,
+            color: const Color(0xFF48249C),
+            size: 20,
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              connectorStep
+                  ? 'Ujung biru tersambung. Hindari ujung merah, lalu sambungkan START ke STASIUN.'
+                  : 'Putar ubin yang disorot sampai arah relnya cocok.',
+              style: const TextStyle(
+                color: Color(0xFF251060),
+                fontSize: 9.5,
+                height: 1.25,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          if (connectorStep)
+            TextButton(
+              key: const Key('rail-rush-tutorial-continue'),
+              onPressed: onContinue,
+              child: const Text('MENGERTI'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ObjectiveBanner extends StatelessWidget {
   const _ObjectiveBanner({required this.solved, required this.broken});
   final bool solved;
@@ -1156,10 +1365,12 @@ class _RushTimer extends StatelessWidget {
 class _JourneyScene extends StatelessWidget {
   const _JourneyScene({
     required this.city,
+    required this.sceneAsset,
     required this.progress,
     required this.compact,
   });
   final String city;
+  final String sceneAsset;
   final double progress;
   final bool compact;
   @override
@@ -1171,7 +1382,7 @@ class _JourneyScene extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/games/puzzle_jalur/yogyakarta_station_strip.png',
+            sceneAsset,
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -1198,12 +1409,11 @@ class _JourneyScene extends StatelessWidget {
             bottom: 15,
             child: Container(height: 2, color: const Color(0x88B9B0F8)),
           ),
-          AnimatedPositioned(
+          AnimatedAlign(
             duration: const Duration(milliseconds: 180),
             curve: Curves.linear,
-            left: 14 + progress.clamp(0, 1) * 230,
-            bottom: 7,
-            child: const _MiniTrain(),
+            alignment: Alignment(-.82 + progress.clamp(0, 1) * 1.62, .78),
+            child: const SizedBox(width: 58, child: _MiniTrain()),
           ),
         ],
       ),
@@ -1236,18 +1446,13 @@ class _SceneChip extends StatelessWidget {
 class _MiniTrain extends StatelessWidget {
   const _MiniTrain();
   @override
-  Widget build(BuildContext context) => Container(
-    width: 54,
-    height: 28,
-    decoration: BoxDecoration(
-      color: const Color(0xFFF8F7FF),
-      borderRadius: BorderRadius.circular(8),
-      border: const Border(
-        bottom: BorderSide(color: Color(0xFFE8473B), width: 4),
-      ),
-      boxShadow: const [BoxShadow(color: Color(0x66311A96), blurRadius: 7)],
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: 2,
+    child: Image.asset(
+      'assets/images/games/puzzle_jalur/v2/rail_rush_locomotive.webp',
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
     ),
-    child: const Icon(Icons.train_rounded, color: Color(0xFF3B5FD6), size: 23),
   );
 }
 
@@ -1255,16 +1460,22 @@ class _RotationBoard extends StatelessWidget {
   const _RotationBoard({
     required this.board,
     required this.hintIndex,
+    required this.hintTurns,
+    required this.tutorialIndex,
     required this.broken,
     required this.route,
+    required this.analysis,
     required this.keyboardIndex,
     required this.trainProgress,
     required this.onTap,
   });
   final RailRushBoardState board;
   final int? hintIndex;
+  final int hintTurns;
+  final int? tutorialIndex;
   final Set<int> broken;
   final List<int>? route;
+  final RailRushRouteAnalysis analysis;
   final int keyboardIndex;
   final double trainProgress;
   final ValueChanged<int> onTap;
@@ -1314,8 +1525,15 @@ class _RotationBoard extends StatelessWidget {
                   key: Key('rail-rush-tile-$index'),
                   tile: board.tiles[index],
                   hinted: hintIndex == index,
+                  hintTurns: hintIndex == index ? hintTurns : 0,
+                  tutorialTarget: tutorialIndex == index,
                   broken: broken.contains(index),
                   active: routeSet.contains(index),
+                  reachable: analysis.reachableTiles.contains(index),
+                  brokenDirections: {
+                    for (final edge in analysis.brokenEdges)
+                      if (edge.tileIndex == index) edge.direction,
+                  },
                   selected: keyboardIndex == index,
                   onTap: () => onTap(index),
                 ),
@@ -1356,15 +1574,23 @@ class _RailTile extends StatelessWidget {
     super.key,
     required this.tile,
     required this.hinted,
+    required this.hintTurns,
+    required this.tutorialTarget,
     required this.broken,
     required this.active,
+    required this.reachable,
+    required this.brokenDirections,
     required this.selected,
     required this.onTap,
   });
   final RailRushTile tile;
   final bool hinted;
+  final int hintTurns;
+  final bool tutorialTarget;
   final bool broken;
   final bool active;
+  final bool reachable;
+  final Set<TrackDirection> brokenDirections;
   final bool selected;
   final VoidCallback onTap;
   @override
@@ -1390,6 +1616,8 @@ class _RailTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(13),
             boxShadow: hinted
                 ? const [BoxShadow(color: Color(0xAAFFD257), blurRadius: 12)]
+                : tutorialTarget
+                ? const [BoxShadow(color: Color(0xCCFFD257), blurRadius: 15)]
                 : active
                 ? const [BoxShadow(color: Color(0xAA6FF4FF), blurRadius: 11)]
                 : null,
@@ -1404,8 +1632,53 @@ class _RailTile extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: CustomPaint(
-              painter: _RailTilePainter(tile: tile, active: active),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CustomPaint(
+                  painter: _RailTilePainter(
+                    tile: tile,
+                    active: active,
+                    reachable: reachable,
+                    brokenDirections: brokenDirections,
+                  ),
+                ),
+                if (hinted || tutorialTarget)
+                  Positioned(
+                    right: 5,
+                    top: 5,
+                    child: Container(
+                      key: hinted ? const Key('rail-rush-hint-guidance') : null,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF9C94A),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.rotate_right_rounded,
+                            size: 12,
+                            color: Color(0xFF3A236D),
+                          ),
+                          if (hinted)
+                            Text(
+                              ' $hintTurns×',
+                              style: const TextStyle(
+                                color: Color(0xFF3A236D),
+                                fontSize: 8,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -1415,13 +1688,20 @@ class _RailTile extends StatelessWidget {
 }
 
 class _RailTilePainter extends CustomPainter {
-  const _RailTilePainter({required this.tile, required this.active});
+  const _RailTilePainter({
+    required this.tile,
+    required this.active,
+    required this.reachable,
+    required this.brokenDirections,
+  });
   final RailRushTile tile;
   final bool active;
+  final bool reachable;
+  final Set<TrackDirection> brokenDirections;
   static const palettes = [
-    [Color(0xFF91A8FF), Color(0xFF5275F5), Color(0xFF302A8C)],
-    [Color(0xFFD9B5FF), Color(0xFFA979E7), Color(0xFF43258F)],
-    [Color(0xFFFFE28A), Color(0xFFFFB83F), Color(0xFF9E5E0B)],
+    [Color(0xFF9CAEF0), Color(0xFF6680DC), Color(0xFF302A72)],
+    [Color(0xFFD0B4ED), Color(0xFFA47BD0), Color(0xFF432568)],
+    [Color(0xFFF1D58D), Color(0xFFDDAE51), Color(0xFF76521D)],
   ];
   @override
   void paint(Canvas canvas, Size size) {
@@ -1451,48 +1731,102 @@ class _RailTilePainter extends CustomPainter {
               size.width / 2,
               size.height,
             ));
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = active
-            ? const Color(0x886FF4FF)
-            : colors[2].withValues(alpha: .52)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = size.width * .34,
-    );
-    final sleeper = Paint()
-      ..color = colors[2]
-      ..strokeWidth = size.width * .045;
-    if (tile.shape == RailRushTrackShape.straight) {
-      for (var x = 5.0; x < size.width; x += size.width / 7) {
-        canvas.drawLine(
-          Offset(x, size.height * .31),
-          Offset(x, size.height * .69),
-          sleeper,
-        );
-      }
+    if (active) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = const Color(0x886FF4FF)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = size.width * .38
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      );
     }
     canvas.drawPath(
       path,
       Paint()
-        ..color = colors[2]
+        ..color = colors[2].withValues(alpha: .62)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = size.width * .2,
+        ..strokeWidth = size.width * .34
+        ..strokeCap = StrokeCap.butt,
+    );
+    _drawSleepers(canvas, path, size, colors[2]);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = active ? const Color(0xFFD4F8FF) : const Color(0xFFE4E7F3)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size.width * .19
+        ..strokeCap = StrokeCap.butt,
     );
     canvas.drawPath(
       path,
       Paint()
-        ..color = active ? const Color(0xFFD6FAFF) : const Color(0xFF3E288A)
+        ..color = active ? const Color(0xFF2877D9) : colors[2]
         ..style = PaintingStyle.stroke
-        ..strokeWidth = size.width * .07
-        ..strokeCap = StrokeCap.round,
+        ..strokeWidth = size.width * .105
+        ..strokeCap = StrokeCap.butt,
     );
     canvas.restore();
+    _drawConnectors(canvas, size);
+  }
+
+  void _drawSleepers(Canvas canvas, Path path, Size size, Color color) {
+    final metrics = path.computeMetrics().toList(growable: false);
+    if (metrics.isEmpty) return;
+    final metric = metrics.first;
+    final spacing = size.width / 7.2;
+    final sleeper = Paint()
+      ..color = color.withValues(alpha: .95)
+      ..strokeWidth = math.max(2, size.width * .042)
+      ..strokeCap = StrokeCap.round;
+    for (
+      double offset = spacing * .45;
+      offset < metric.length;
+      offset += spacing
+    ) {
+      final tangent = metric.getTangentForOffset(offset);
+      if (tangent == null) continue;
+      final normal = Offset(-math.sin(tangent.angle), math.cos(tangent.angle));
+      final half = size.width * .17;
+      canvas.drawLine(
+        tangent.position - normal * half,
+        tangent.position + normal * half,
+        sleeper,
+      );
+    }
+  }
+
+  void _drawConnectors(Canvas canvas, Size size) {
+    for (final direction in TrackDirection.values) {
+      if (tile.connections & direction.bit == 0) continue;
+      final center = switch (direction) {
+        TrackDirection.north => Offset(size.width / 2, 4),
+        TrackDirection.east => Offset(size.width - 4, size.height / 2),
+        TrackDirection.south => Offset(size.width / 2, size.height - 4),
+        TrackDirection.west => Offset(4, size.height / 2),
+      };
+      final broken = brokenDirections.contains(direction);
+      final color = broken
+          ? const Color(0xFFFF5D69)
+          : reachable
+          ? const Color(0xFF2F74F2)
+          : const Color(0xFFEEEAF9);
+      canvas.drawCircle(
+        center,
+        size.width * .068,
+        Paint()..color = Colors.white,
+      );
+      canvas.drawCircle(center, size.width * .045, Paint()..color = color);
+    }
   }
 
   @override
   bool shouldRepaint(covariant _RailTilePainter oldDelegate) =>
-      oldDelegate.tile != tile || oldDelegate.active != active;
+      oldDelegate.tile != tile ||
+      oldDelegate.active != active ||
+      oldDelegate.reachable != reachable ||
+      oldDelegate.brokenDirections.length != brokenDirections.length ||
+      !oldDelegate.brokenDirections.containsAll(brokenDirections);
 }
 
 class _BoardTrain extends StatelessWidget {
@@ -1527,24 +1861,11 @@ class _BoardTrain extends StatelessWidget {
       metric.length * progress.clamp(0, 1),
     )!;
     return Positioned(
-      left: tangent.position.dx - 15,
-      top: tangent.position.dy - 15,
+      left: tangent.position.dx - 19,
+      top: tangent.position.dy - 12,
       child: Transform.rotate(
         angle: tangent.angle,
-        child: Container(
-          width: 30,
-          height: 30,
-          decoration: const BoxDecoration(
-            color: Color(0xFFF8F7FF),
-            shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: Color(0x883568E8), blurRadius: 9)],
-          ),
-          child: const Icon(
-            Icons.train_rounded,
-            color: Color(0xFF2856B7),
-            size: 21,
-          ),
-        ),
+        child: const SizedBox(width: 38, child: _MiniTrain()),
       ),
     );
   }
@@ -1663,6 +1984,7 @@ class _SuccessDialog extends StatelessWidget {
     required this.level,
     required this.result,
     required this.moves,
+    required this.bestMoves,
     required this.remaining,
     required this.combo,
     required this.daily,
@@ -1673,6 +1995,7 @@ class _SuccessDialog extends StatelessWidget {
   final RailRushLevel level;
   final RailRushPerformance result;
   final int moves;
+  final int bestMoves;
   final double remaining;
   final int combo;
   final bool daily;
@@ -1697,7 +2020,11 @@ class _SuccessDialog extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (badgeUnlocked) const _RailPathfinderBadge(size: 82),
+          if (badgeUnlocked)
+            const _RailPathfinderBadge(size: 82)
+          else
+            _CityStamp(level: level),
+          const SizedBox(height: 8),
           Text(
             daily ? 'Daily Rail selesai' : 'Tiba di ${level.city}',
             style: const TextStyle(
@@ -1718,6 +2045,15 @@ class _SuccessDialog extends StatelessWidget {
                     ? const Color(0xFFFFD257)
                     : const Color(0xFF6F5A9C),
               ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Cap ${level.city} tersimpan · Best $bestMoves langkah',
+            style: const TextStyle(
+              color: Color(0xFFD6D2EF),
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
             ),
           ),
           Text(
@@ -1766,6 +2102,37 @@ class _SuccessDialog extends StatelessWidget {
               style: TextStyle(color: Color(0xFFDCD8F2)),
             ),
           ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _CityStamp extends StatelessWidget {
+  const _CityStamp({required this.level});
+
+  final RailRushLevel level;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    height: 76,
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: const Color(0xFFFFD257),
+      boxShadow: const [BoxShadow(color: Color(0x66FFD257), blurRadius: 16)],
+      border: Border.all(color: const Color(0xFFFFEEAE), width: 2),
+    ),
+    child: ClipOval(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(level.sceneAsset, fit: BoxFit.cover),
+          const DecoratedBox(
+            decoration: BoxDecoration(color: Color(0x55301982)),
+          ),
+          const Icon(Icons.check_rounded, color: Colors.white, size: 34),
         ],
       ),
     ),

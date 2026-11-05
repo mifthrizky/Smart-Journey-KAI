@@ -11,6 +11,8 @@ class RunnerSnapshot {
   const RunnerSnapshot({
     required this.score,
     required this.tickets,
+    required this.successfulDucks,
+    required this.obstaclesBroken,
     required this.canBoost,
     required this.isBoosting,
     required this.boostRemaining,
@@ -26,6 +28,8 @@ class RunnerSnapshot {
   factory RunnerSnapshot.fromWorld(TrainRunnerWorld world) => RunnerSnapshot(
     score: world.score,
     tickets: world.tickets,
+    successfulDucks: world.successfulDucks,
+    obstaclesBroken: world.obstaclesBroken,
     canBoost: world.canBoost,
     isBoosting: world.isBoosting,
     boostRemaining: world.boostRemaining,
@@ -40,6 +44,8 @@ class RunnerSnapshot {
 
   final int score;
   final int tickets;
+  final int successfulDucks;
+  final int obstaclesBroken;
   final bool canBoost;
   final bool isBoosting;
   final double boostRemaining;
@@ -58,6 +64,8 @@ class RunnerSnapshot {
   }) => RunnerSnapshot(
     score: score,
     tickets: tickets,
+    successfulDucks: successfulDucks,
+    obstaclesBroken: obstaclesBroken,
     canBoost: canBoost,
     isBoosting: isBoosting,
     boostRemaining: boostRemaining,
@@ -78,7 +86,7 @@ class RunnerSnapshot {
 }
 
 class TrainRunnerGame extends FlameGame {
-  static const double themeTransitionDuration = 1.6;
+  static const double themeTransitionDuration = 1.4;
 
   TrainRunnerGame({
     required this.onSnapshot,
@@ -100,6 +108,7 @@ class TrainRunnerGame extends FlameGame {
   final Map<RailAdventureTheme, ui.Image> _midgrounds = {};
   final Map<String, ui.Image> _skinSprites = {};
   String _selectedSkinId;
+  ui.Image? _ballastTexture;
   ui.Image? _barrierSprite;
   ui.Image? _overheadBarrierSprite;
   double _snapshotClock = 0;
@@ -123,8 +132,9 @@ class TrainRunnerGame extends FlameGame {
       ],
       for (final skin in railAdventureSkins)
         skin.assetPath.replaceFirst('assets/images/', ''),
-      'games/train_runner/v2/rail_barrier.png',
-      'games/train_runner/v3/obstacles/overhead_barrier.png',
+      'games/train_runner/v4/rail_ballast_texture.webp',
+      'games/train_runner/v4/ground_barrier.webp',
+      'games/train_runner/v4/overhead_barrier.webp',
     ];
     final loaded = await images.loadAll(assetPaths);
     var index = 0;
@@ -135,6 +145,7 @@ class TrainRunnerGame extends FlameGame {
     for (final skin in railAdventureSkins) {
       _skinSprites[skin.id] = loaded[index++];
     }
+    _ballastTexture = loaded[index++];
     _barrierSprite = loaded[index++];
     _overheadBarrierSprite = loaded[index];
     _emitSnapshot();
@@ -325,7 +336,7 @@ class TrainRunnerGame extends FlameGame {
     );
     if (_themeTransition < 1) {
       final previous = _farBackgrounds[_previousTheme];
-      if (previous != null) paintFar(previous, 1);
+      if (previous != null) paintFar(previous, 1 - easedTransition);
     }
     paintFar(image, easedTransition);
     final haze = Paint()
@@ -379,6 +390,46 @@ class TrainRunnerGame extends FlameGame {
   }
 
   void _drawBridge(Canvas canvas, double groundY) {
+    final movement = runnerWorld.distance * (1 + _boostVisualStrength * .55);
+    final ballast = _ballastTexture;
+    final ballastTop = groundY - 16;
+    final ballastHeight = size.y - ballastTop;
+    if (ballast != null) {
+      final tileWidth = math.max(
+        210.0,
+        ballastHeight * ballast.width / ballast.height,
+      );
+      final ballastOffset = (movement * .72) % tileWidth;
+      final source = Rect.fromLTWH(
+        0,
+        0,
+        ballast.width.toDouble(),
+        ballast.height.toDouble(),
+      );
+      for (
+        double x = -tileWidth - ballastOffset;
+        x < size.x + tileWidth;
+        x += tileWidth
+      ) {
+        canvas.drawImageRect(
+          ballast,
+          source,
+          Rect.fromLTWH(x, ballastTop, tileWidth, ballastHeight),
+          Paint()
+            ..filterQuality = FilterQuality.medium
+            ..color = const Color.fromRGBO(185, 199, 218, .58),
+        );
+      }
+      canvas.drawRect(
+        Rect.fromLTWH(0, ballastTop, size.x, ballastHeight),
+        Paint()..color = const Color(0x2B08182E),
+      );
+    } else {
+      canvas.drawRect(
+        Rect.fromLTWH(0, ballastTop, size.x, ballastHeight),
+        Paint()..color = const Color(0xFF142139),
+      );
+    }
     canvas.drawRect(
       Rect.fromLTWH(0, groundY - 7, size.x, 4),
       Paint()..color = const Color(0xFFB6C3D5),
@@ -390,7 +441,6 @@ class TrainRunnerGame extends FlameGame {
     final sleeperPaint = Paint()
       ..color = const Color(0xFF25354D)
       ..strokeWidth = 3;
-    final movement = runnerWorld.distance * (1 + _boostVisualStrength * .55);
     final offset = movement % 34;
     for (double x = -offset; x < size.x + 34; x += 34) {
       canvas.drawLine(
@@ -399,10 +449,6 @@ class TrainRunnerGame extends FlameGame {
         sleeperPaint,
       );
     }
-    canvas.drawRect(
-      Rect.fromLTWH(0, groundY + 12, size.x, size.y - groundY),
-      Paint()..color = const Color(0xFF142139),
-    );
     if (_boostVisualStrength > .02) {
       for (var i = 0; i < 3; i++) {
         final y = groundY + 23 + i * 15;

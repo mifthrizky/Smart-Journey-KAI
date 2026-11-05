@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jelajah_nusantara/features/assistant/presentation/journey_assistant_screen.dart';
+import 'package:jelajah_nusantara/shared/state/demo_persistence.dart';
 import 'package:jelajah_nusantara/shared/state/demo_state.dart';
 
 void main() {
@@ -28,18 +29,32 @@ void main() {
 
     expect(find.text('Journey Assistant'), findsOneWidget);
     expect(find.text('Loko · siap membantu'), findsOneWidget);
+    expect(
+      find.byKey(const Key('assistant-smart-journey-context')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Kuliner'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Taksaka'),
       240,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Taksaka'), findsOneWidget);
+    await tester.tap(find.text('Taksaka'));
+    await tester.pump();
+    expect(
+      container
+          .read(demoControllerProvider)
+          .engagementEvents
+          .map((event) => event.name),
+      contains(EngagementEventNames.assistantRecommendationViewed),
+    );
     expect(tester.takeException(), isNull);
 
     expect(find.byKey(const Key('assistant-demo-data-label')), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Kapan tiba di Purwokerto?');
-    await tester.tap(find.byTooltip('Send message'));
+    await tester.tap(find.byTooltip('Kirim pesan'));
     await tester.pump();
 
     expect(find.byKey(const Key('assistant-typing')), findsOneWidget);
@@ -57,7 +72,7 @@ void main() {
         .read(demoControllerProvider)
         .assistantMessages
         .length;
-    await tester.tap(find.byTooltip('More options'));
+    await tester.tap(find.byTooltip('Opsi lainnya'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Putar ulang intro'));
     await tester.pump(const Duration(seconds: 2));
@@ -83,7 +98,7 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 2));
     await tester.enterText(find.byType(TextField), 'Bagaimana pesan makan?');
-    await tester.tap(find.byTooltip('Send message'));
+    await tester.tap(find.byTooltip('Kirim pesan'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(
       container.read(demoControllerProvider).assistantMessages.last.status.name,

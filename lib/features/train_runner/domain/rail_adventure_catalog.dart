@@ -23,7 +23,7 @@ const railAdventureSkins = <RailAdventureSkin>[
     inspiration: 'Terinspirasi lokomotif heritage',
     distanceRequirementKm: 0,
     coinPrice: 0,
-    assetPath: 'assets/images/games/train_runner/v3/skins/pelopor.png',
+    assetPath: 'assets/images/games/train_runner/v3/skins/pelopor.webp',
   ),
   RailAdventureSkin(
     id: 'lintas_jawa',
@@ -31,7 +31,7 @@ const railAdventureSkins = <RailAdventureSkin>[
     inspiration: 'Terinspirasi lokomotif klasik',
     distanceRequirementKm: 400,
     coinPrice: 10,
-    assetPath: 'assets/images/games/train_runner/v3/skins/lintas_jawa.png',
+    assetPath: 'assets/images/games/train_runner/v3/skins/lintas_jawa.webp',
   ),
   RailAdventureSkin(
     id: 'argo_swift',
@@ -39,7 +39,7 @@ const railAdventureSkins = <RailAdventureSkin>[
     inspiration: 'Terinspirasi lokomotif ramping',
     distanceRequirementKm: 700,
     coinPrice: 20,
-    assetPath: 'assets/images/games/train_runner/v3/skins/argo_swift.png',
+    assetPath: 'assets/images/games/train_runner/v3/skins/argo_swift.webp',
   ),
   RailAdventureSkin(
     id: 'gajah_power',
@@ -47,7 +47,7 @@ const railAdventureSkins = <RailAdventureSkin>[
     inspiration: 'Terinspirasi lokomotif modern',
     distanceRequirementKm: 900,
     coinPrice: 35,
-    assetPath: 'assets/images/games/train_runner/v3/skins/gajah_power.png',
+    assetPath: 'assets/images/games/train_runner/v3/skins/gajah_power.webp',
   ),
   RailAdventureSkin(
     id: 'karya_nusantara',
@@ -55,7 +55,7 @@ const railAdventureSkins = <RailAdventureSkin>[
     inspiration: 'Terinspirasi kabin generasi baru',
     distanceRequirementKm: 1200,
     coinPrice: 50,
-    assetPath: 'assets/images/games/train_runner/v3/skins/karya_nusantara.png',
+    assetPath: 'assets/images/games/train_runner/v3/skins/karya_nusantara.webp',
   ),
 ];
 
@@ -64,6 +64,89 @@ RailAdventureSkin railAdventureSkinById(String id) =>
       (skin) => skin.id == id,
       orElse: () => railAdventureSkins.first,
     );
+
+class RailAdventureMission {
+  const RailAdventureMission({
+    required this.id,
+    required this.title,
+    required this.city,
+    required this.targetScore,
+    required this.targetCoins,
+    required this.targetDucks,
+    required this.targetObstaclesBroken,
+    required this.rewardCoins,
+  });
+
+  final String id;
+  final String title;
+  final String city;
+  final int targetScore;
+  final int targetCoins;
+  final int targetDucks;
+  final int targetObstaclesBroken;
+  final int rewardCoins;
+
+  bool isCompleted({
+    required int score,
+    required int coins,
+    required int successfulDucks,
+    required int obstaclesBroken,
+  }) =>
+      score >= targetScore &&
+      coins >= targetCoins &&
+      successfulDucks >= targetDucks &&
+      obstaclesBroken >= targetObstaclesBroken;
+
+  String get objectiveLabel {
+    if (targetDucks > 0) {
+      return 'Capai $targetScore · merunduk aman $targetDucks×';
+    }
+    if (targetObstaclesBroken > 0) {
+      return 'Capai $targetScore · hancurkan $targetObstaclesBroken rintangan';
+    }
+    return 'Capai $targetScore · kumpulkan $targetCoins coin';
+  }
+}
+
+const railAdventureMissions = <RailAdventureMission>[
+  RailAdventureMission(
+    id: 'jakarta_explorer',
+    title: 'Jakarta Explorer',
+    city: 'Jakarta',
+    targetScore: 4000,
+    targetCoins: 8,
+    targetDucks: 0,
+    targetObstaclesBroken: 0,
+    rewardCoins: 5,
+  ),
+  RailAdventureMission(
+    id: 'cirebon_navigator',
+    title: 'Cirebon Navigator',
+    city: 'Cirebon',
+    targetScore: 8000,
+    targetCoins: 0,
+    targetDucks: 2,
+    targetObstaclesBroken: 0,
+    rewardCoins: 10,
+  ),
+  RailAdventureMission(
+    id: 'yogyakarta_express',
+    title: 'Yogyakarta Express',
+    city: 'Yogyakarta',
+    targetScore: 10000,
+    targetCoins: 0,
+    targetDucks: 0,
+    targetObstaclesBroken: 3,
+    rewardCoins: 15,
+  ),
+];
+
+RailAdventureMission? nextRailAdventureMission(Set<String> completedIds) {
+  for (final mission in railAdventureMissions) {
+    if (!completedIds.contains(mission.id)) return mission;
+  }
+  return null;
+}
 
 enum RailAdventureTheme { jakarta, cirebon, yogyakarta }
 
@@ -80,9 +163,9 @@ extension RailAdventureThemeData on RailAdventureTheme {
     RailAdventureTheme.yogyakarta => 8000,
   };
 
-  String get farAsset => 'games/train_runner/v3/themes/${name}_far.png';
+  String get farAsset => 'games/train_runner/v3/themes/${name}_far.webp';
 
-  String get midAsset => 'games/train_runner/v3/themes/${name}_mid.png';
+  String get midAsset => 'games/train_runner/v3/themes/${name}_mid.webp';
 }
 
 RailAdventureTheme railAdventureThemeForScore(int score) {

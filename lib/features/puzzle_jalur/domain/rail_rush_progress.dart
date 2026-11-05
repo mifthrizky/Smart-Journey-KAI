@@ -14,6 +14,7 @@ class RailRushProgress {
     this.lastLevel = 1,
     this.attempts = const {},
     this.campaignCompleted = false,
+    this.tutorialSeen = false,
   });
 
   final int highestUnlockedLevel;
@@ -30,6 +31,7 @@ class RailRushProgress {
   final int lastLevel;
   final Map<int, int> attempts;
   final bool campaignCompleted;
+  final bool tutorialSeen;
 
   int get totalStars => bestStars.values.fold(0, (sum, value) => sum + value);
   int get bestScore => bestScores.values.fold(0, (a, b) => a > b ? a : b);
@@ -49,6 +51,7 @@ class RailRushProgress {
     int? lastLevel,
     Map<int, int>? attempts,
     bool? campaignCompleted,
+    bool? tutorialSeen,
   }) => RailRushProgress(
     highestUnlockedLevel: highestUnlockedLevel ?? this.highestUnlockedLevel,
     completedLevelIds: completedLevelIds ?? this.completedLevelIds,
@@ -64,10 +67,11 @@ class RailRushProgress {
     lastLevel: lastLevel ?? this.lastLevel,
     attempts: attempts ?? this.attempts,
     campaignCompleted: campaignCompleted ?? this.campaignCompleted,
+    tutorialSeen: tutorialSeen ?? this.tutorialSeen,
   );
 
   Map<String, Object?> toJson() => {
-    'version': 1,
+    'version': 2,
     'highestUnlockedLevel': highestUnlockedLevel,
     'completedLevelIds': completedLevelIds.toList(),
     'bestStars': bestStars.map((key, value) => MapEntry('$key', value)),
@@ -82,6 +86,7 @@ class RailRushProgress {
     'lastLevel': lastLevel,
     'attempts': attempts.map((key, value) => MapEntry('$key', value)),
     'campaignCompleted': campaignCompleted,
+    'tutorialSeen': tutorialSeen,
   };
 
   factory RailRushProgress.fromJson(Object? value) {
@@ -124,6 +129,7 @@ class RailRushProgress {
       lastLevel: number(value['lastLevel'], 1).clamp(1, 5),
       attempts: map(value['attempts']),
       campaignCompleted: flag(value['campaignCompleted'], false),
+      tutorialSeen: flag(value['tutorialSeen'], false),
     );
   }
 }

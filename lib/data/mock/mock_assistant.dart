@@ -1,4 +1,5 @@
 import '../models/assistant_message.dart';
+import '../models/smart_journey.dart';
 
 abstract final class MockAssistant {
   static const seededMessages = [
@@ -48,16 +49,45 @@ abstract final class MockAssistant {
     ),
   ];
 
-  static String responseFor(String prompt) {
+  static String responseFor(
+    String prompt, {
+    SmartJourneyPreferences preferences = const SmartJourneyPreferences(),
+  }) {
     final normalized = prompt.toLowerCase();
+    if (normalized.contains('misi')) {
+      return 'Buka Jelajah bagian Hari Ini untuk melihat tiga aktivitas yang mengikuti tahap perjalananmu. Check-in dan reward di prototype ini tersimpan secara lokal.';
+    }
+    if (normalized.contains('poin') || normalized.contains('badge')) {
+      return 'KM Jelajah membuka milestone dan badge, sedangkan Poin Rail berasal dari reward tertentu. Coin Rail Adventure dan bintang Rail Rush tetap terpisah.';
+    }
+    if (normalized.contains('e-ticket')) {
+      return 'Buka Tiket Saya lalu pilih Tampilkan e-ticket. E-ticket pada prototype ini hanya demonstrasi dan tidak berlaku untuk boarding.';
+    }
+    if (normalized.contains('reminder') || normalized.contains('pengingat')) {
+      return 'Pengingat kedatangan dapat diatur dari Tiket Saya atau Station Guide. Statusnya tersinkron selama sesi dan tersimpan lokal.';
+    }
+    if (normalized.contains('fasilitas') || normalized.contains('taksaka 84')) {
+      return 'Tiket demo menampilkan RailFood, bagasi, Wi-Fi, dan daya. Ketersediaan operasional tetap perlu diperiksa melalui kanal resmi KAI.';
+    }
+    if (normalized.contains('waktu tiba')) {
+      return 'Waktu tiba pada prototype adalah data contoh. Untuk perubahan aktual, ikuti tiket, pengumuman resmi, atau Live Tracking di Access by KAI.';
+    }
+    if (normalized.contains('rekomendasi')) {
+      return 'Berdasarkan preferensi demo Rina, Loko memprioritaskan kuliner serta budaya dan destinasi. Jadwal dan ketersediaan aktual tetap perlu diperiksa di Access by KAI.';
+    }
     if (normalized.contains('stasiun') || normalized.contains('purwokerto')) {
       return 'Untuk waktu tiba dan peron Purwokerto, ikuti tiket, papan informasi stasiun, atau Live Tracking di Access by KAI karena informasi operasional dapat berubah.';
     }
     if (normalized.contains('makan') || normalized.contains('kuliner')) {
-      return 'Kamu dapat memesan makanan melalui Railfood di Access by KAI. Menu dan ketersediaannya mengikuti perjalanan yang dipilih.';
+      return preferences.culinary
+          ? 'Preferensi kulinermu aktif. Kamu dapat memesan makanan melalui Railfood di Access by KAI; menu dan ketersediaannya mengikuti perjalanan yang dipilih.'
+          : 'Kamu dapat memesan makanan melalui Railfood di Access by KAI. Menu dan ketersediaannya mengikuti perjalanan yang dipilih.';
     }
     if (normalized.contains('jadwal') || normalized.contains('yogyakarta')) {
-      return 'Taksaka melayani relasi Gambir–Yogyakarta. Untuk jadwal, tarif, dan kursi aktual, periksa Access by KAI sebelum memesan.';
+      final context = preferences.cultureAndDestinations
+          ? ' Aku juga akan menyiapkan inspirasi budaya di tujuanmu.'
+          : '';
+      return 'Taksaka melayani relasi Gambir–Yogyakarta. Untuk jadwal, tarif, dan kursi aktual, periksa Access by KAI sebelum memesan.$context';
     }
     return 'Aku bisa membantu menjelaskan pilihan perjalanan, Railfood, dan informasi stasiun. Jadwal serta tarif aktual tetap perlu diperiksa di Access by KAI.';
   }

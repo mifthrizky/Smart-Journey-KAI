@@ -11,8 +11,8 @@
 | `reference/img/3_Live Journey.png` | 860 × 1828 | 1,347,654 | Primary page 3 reference |
 | `reference/img/4_Jelajah Nusantara.png` | 859 × 1832 | 1,465,848 | Primary page 4 reference |
 | `reference/img/5_Achievement Screen.png` | 860 × 1828 | 1,548,908 | Primary page 5 reference |
-| `reference/img/6_Train Runner Game.png` | 454 × 908 | 458,295 | Deferred page 6 static reference |
-| `reference/img/7_Puzzle Jalur.png` | 454 × 908 | 378,463 | Deferred page 7 static reference |
+| `reference/img/6_Train Runner Game.png` | 454 × 908 | 458,295 | Rail Adventure visual/gameplay reference |
+| `reference/img/7_Puzzle Jalur.png` | 454 × 908 | 378,463 | Rail Rush visual/gameplay reference |
 
 ### Candidate reusable artwork
 
@@ -71,6 +71,29 @@ The supplied Puzzle video is about 10 seconds rather than the 8 seconds requeste
 - KAI/rail branding visible inside supplied references and video should be treated as competition-prototype reference material; no separate brand guideline package was supplied.
 - The videos include their own UI/status treatment. The later Flutter placeholder should not add a second fake status bar inside the video area.
 
+## Branded loading asset
+
+| File | Role |
+|---|---|
+| `assets/images/loading/jelajah_loading_train.webp` | Optimized transparent passenger-train cutout reused at hero scale in the Cinematic Departure startup, by the Web boot shell, and at compact scale in the Rail Adventure initialization loader |
+
+## Final distribution assets
+
+| Asset | Role |
+|---|---|
+| `assets/branding/jelajah_app_icon_1024.png` | Unregistered 1024 px master app icon: deep purple, white compass/rail mark, and one gold route node |
+| `web/icons/*.png` | PWA, maskable, and Apple touch derivatives |
+| `android/app/src/main/res/mipmap-*` | Android launcher derivatives |
+| `assets/images/**/*.webp` | Registered runtime imagery; lossy for panorama/background and lossless for transparent UI art |
+
+The icon was generated with the built-in image generation tool. Final prompt: premium square travel-gamification icon, deep royal purple background, bold clean white compass/navigation emblem integrated with one curved railway route, exactly one warm-gold destination node, strong simple silhouette and generous safe-area negative space; no text, KAI logo, train, watermark, border, or mockup.
+
+Final release measurements: runtime Web assets approximately 21.9 MB, startup precache approximately 0.8 MB, and GitHub Pages bundle approximately 55.8 MB after excluding non-runtime CanvasKit symbol files.
+
+The 36 corresponding high-resolution PNG source files were preserved under `reference/source-assets/runtime-png/`; they are not registered in `pubspec.yaml` and therefore do not enter release bundles.
+
+Generated with the built-in image generation tool using the approved Home promotional train as a style reference. Final prompt: compact modern passenger train, polished premium 2D/2.5D lighting, white body, deep-blue windows and lower trim, restrained orange pinstripe, facing right, transparent background, no track, scenery, logo, fleet number, text, UI, or watermark. The runtime copy is 640 px wide and approximately 205 KB. Startup renders it at 260–292 logical px on target phones and provides a native silhouette fallback while decoding.
+
 ## Phase 2 project assets
 
 | File | Role |
@@ -108,6 +131,9 @@ Scene prompt summary: restrained wide 3:1 polished 2D Indonesian journey panoram
 | `assets/images/games/train_runner/v2/commuter_train.png` | Generated from the selected B art direction | Transparent compact white side-view train sprite |
 | `assets/images/games/train_runner/v2/rail_barrier.png` | Generated from the selected B art direction | Transparent orange-white railway barrier sprite |
 | `assets/images/games/train_runner/v3/obstacles/overhead_barrier.png` | Generated with the built-in image generator using the approved ground barrier as a material/style reference | Dedicated transparent duck obstacle with two slim blue posts and one suspended orange-white warning panel |
+| `assets/images/games/train_runner/v4/rail_ballast_texture.png` | User-selected Rail Adventure concept A, generated as a separate production texture | Low-contrast scrolling ballast beneath native sleepers and rails |
+| `assets/images/games/train_runner/v4/ground_barrier.png` | User-selected Rail Adventure concept A, generated as a transparent production sprite | Compact jump obstacle with blue A-frame legs and orange-white beam |
+| `assets/images/games/train_runner/v4/overhead_barrier.png` | User-selected Rail Adventure concept A, generated as a transparent production sprite | Matching overhead duck obstacle with a clear opening beneath the beam |
 | `assets/audio/games/train_runner/runner_ambience.mp3` | Low-volume extraction of `6_Train Runner Gameplay.mp4` | Looping local ambience/reference mix |
 | `assets/audio/games/train_runner/green_hills_arrival_web.mp3` | User-supplied `Green_Hills_Arrival.mp3`; malformed leading C2PA/ID3 block removed from the project copy and runtime filename versioned to bypass the cached invalid asset | Active looping background music for Rail Adventure; MPEG-1 Layer III, 192 kbps, 44.1 kHz |
 | `assets/audio/games/train_runner/jump.wav` | Locally synthesized fallback | Responsive jump cue |
@@ -121,6 +147,23 @@ Image generation prompt: a wide, scrollable premium 2D Yogyakarta nighttime pano
 V2 far-layer prompt summary: a calm, premium 2D Yogyakarta blue-hour panorama at approximately 3:1, using candidate B's restrained composition; sparse stars and moon, softly layered blue mountains, one Tugu focal point at center-right, and a low quiet city silhouette; no UI, text, train, track, coins, obstacles, frame, logo, or watermark.
 
 V2 production cutout prompt summaries: (1) a sparse dark-blue tree and low-rooftop midground band with a fully transparent upper canvas; (2) a compact right-facing white Indonesian-inspired modern commuter railcar with blue windows and restrained orange/blue stripes on transparency; (3) a simple readable orange-white portable railway barrier with blue legs on transparency. All use polished 2D game art, clean silhouettes, no text, logo, scenery, shadow plate, or watermark.
+
+V4 foreground prompt summary: derive concept A into three independent runtime assets—a seamless dark blue-gray ballast texture without rails, a compact transparent ground barrier, and a tall transparent overhead gantry. Both barriers share cobalt-blue metal, one orange-white warning beam, readable silhouettes, restrained daylight highlights, and no embedded UI, text, logo, train, or scenery.
+
+## Rail Rush v2 — selected Storyboard A
+
+| Runtime asset | Visual role |
+|---|---|
+| `assets/images/games/puzzle_jalur/v2/level_1_scene.png` | Jakarta urban morning departure with Monas and a leafy rail corridor |
+| `assets/images/games/puzzle_jalur/v2/level_2_scene.png` | Bright Cirebon coastal scene with boats, palms, and historic gateway cues |
+| `assets/images/games/puzzle_jalur/v2/level_3_scene.png` | Warm Tegal Pantura fields, low houses, and steel bridge |
+| `assets/images/games/puzzle_jalur/v2/level_4_scene.png` | Purwokerto late afternoon with Gunung Slamet, rice fields, and viaduct |
+| `assets/images/games/puzzle_jalur/v2/level_5_scene.png` | Yogyakarta blue-hour arrival with Tugu, Prambanan silhouette, and pavilion |
+| `assets/images/games/puzzle_jalur/v2/rail_rush_locomotive.png` | Transparent compact 2.5D locomotive reused across the full game flow |
+
+Scene prompt summary: five very wide polished 2D/2.5D Indonesian journey panoramas following approved storyboard A, each with a distinct city/landscape identity, calm low foreground, crop-safe landmark placement, and no train, foreground rail, UI, labels, logos, people, or watermark.
+
+Locomotive prompt summary: one compact right-facing Indonesian-inspired diesel miniature with a clear cab, white body, navy chassis, thin orange accent, warm headlights, transparent background, and no face, fleet number, logo, rail, scenery, or watermark.
 
 FFmpeg 9.0.2 was used to extract a 48 kHz WAV audit master into `build/audio-audit/` and export the runtime ambience. The original MP4 remains unchanged. The master is a build artifact rather than a bundled runtime asset.
 
@@ -142,6 +185,7 @@ Both selected outputs were copied from the built-in generator directory into the
 | Runtime asset | Source | Purpose |
 |---|---|---|
 | `assets/images/assistant/loko_assistant.png` | Approved full-body candidate generated from the user-supplied Loko reference, then corrected with the requested chest emblem | Transparent polished 2D Loko avatar for assistant messages |
+| `assets/images/assistant/loko_companion_v2.png` | User-selected candidate A generated from the approved Loko identity reference | Transparent close-up waving Loko, optimized for the 44–56 px floating companion and chat avatar |
 
 Final edit prompt summary: preserve the approved white locomotive character, pose, face, yellow roof lights, navy eyes, smile, orange gloves, blue feet, outline, crop, and transparent background; add only a compact orange-over-blue upward rail-arrow emblem centered on the chest; exclude lettering, KAI text, background, and watermark. The generated source remains in the built-in generator directory; only the approved output is bundled. All bubbles, status, typing motion, text, cards, controls, and semantics remain native Flutter.
 
@@ -149,7 +193,7 @@ Final edit prompt summary: preserve the approved white locomotive character, pos
 
 | Runtime asset | Source | Purpose |
 |---|---|---|
-| `assets/images/live_journey/live_header_scene.png` | Selected candidate B from two built-in image-generation candidates using page 3 as reference | Soft landmark panorama behind the native Live Journey header |
+| `assets/images/live_journey/live_header_scene.png` | Selected candidate B from two built-in image-generation candidates using page 3 as reference | Shared soft landmark panorama behind the compact native headers on Live Journey and Tiket |
 | `assets/images/live_journey/java_map_base.png` | Selected candidate B from two built-in image-generation candidates using page 3 as reference | Pastel Java landmass beneath native route, labels, markers, and animation |
 | `assets/images/live_journey/conductor_avatar.png` | Selected candidate B from two built-in image-generation candidates using page 3 as reference | Transparent polished conductor illustration for the assistant card |
 | `assets/images/achievement/achievement_scene.png` | Selected candidate B from two built-in image-generation candidates using page 5 as reference | Full-height Yogyakarta atmosphere behind native achievement content |
@@ -196,3 +240,7 @@ Vignette prompt summary: polished circular 2D/2.5D railway-story scenes for a We
 The Home header and train promo artworks are reused with Jelajah-specific cropping and overlays. All labels, progress rings, lock treatments, status chips, routes, and interactions remain native Flutter.
 
 Nunito is an offline-safe visual approximation, not a claim that the exact reference typeface has been identified. Typography must still be compared during page implementation.
+
+## Lifecycle engagement milestone
+
+The user-selected Loko candidate A is stored as `assets/images/assistant/loko_companion_v2.png`. It preserves the approved blue-white-orange identity, two yellow roof lights, friendly face, and abstract chest emblem, while using a close-up wave composition that remains readable at 44–56 px. The previous full-body asset remains available and is not overwritten. Existing Jelajah badge assets are reused in Koleksi; Paspor stamps, mission states, Account surfaces, status indicators, and all controls remain native Flutter.

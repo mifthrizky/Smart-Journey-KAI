@@ -91,7 +91,8 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen>
                       child: Column(
                         children: [
                           _TopBar(
-                            onClose: () => context.go(AppRoutes.jelajahPath),
+                            onClose: () =>
+                                context.go(AppRoutes.jelajahCollectionLocation),
                           ),
                           const SizedBox(height: 18),
                           const _CompletionPill(),
@@ -169,7 +170,7 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen>
                             begin: .70,
                             end: .90,
                             child: _RewardUnlockedCard(
-                              onTap: () => _showRewards(context),
+                              onTap: () => context.push(AppRoutes.rewardsPath),
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -180,9 +181,10 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen>
                             child: SizedBox(
                               width: double.infinity,
                               child: PrimaryGradientButton(
-                                label: 'VIEW MY REWARDS',
+                                label: 'LIHAT REWARD SAYA',
                                 trailingIcon: Icons.arrow_forward_rounded,
-                                onPressed: () => _showRewards(context),
+                                onPressed: () =>
+                                    context.push(AppRoutes.rewardsPath),
                               ),
                             ),
                           ),
@@ -271,7 +273,7 @@ class _TopBar extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: 'Close achievement',
+          tooltip: 'Tutup achievement',
           onPressed: onClose,
           icon: const Icon(
             Icons.close_rounded,
@@ -320,7 +322,7 @@ class _YogyakartaMedallion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Yogyakarta Explorer achievement medallion',
+      label: 'Medali achievement Yogyakarta Explorer',
       child: SizedBox(
         width: 252,
         height: 238,
@@ -328,7 +330,7 @@ class _YogyakartaMedallion extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Image.asset(
-              'assets/images/achievement/yogyakarta_medallion.png',
+              'assets/images/achievement/yogyakarta_medallion.webp',
               fit: BoxFit.contain,
             ),
             Positioned(
@@ -754,7 +756,7 @@ class _AchievementBackground extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/achievement/achievement_scene.png',
+            'assets/images/achievement/achievement_scene.webp',
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
           ),
@@ -822,55 +824,10 @@ class _CelebrationParticlesPainter extends CustomPainter {
       oldDelegate.animation != animation;
 }
 
-void _showRewards(BuildContext context) {
-  showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    useSafeArea: true,
-    builder: (context) => Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: const BoxDecoration(
-              color: AppColors.goldSurface,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.restaurant_rounded,
-              color: Color(0xFFA66D00),
-              size: 32,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Free Meal Voucher',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Unlocked for this demo session. The complete rewards wallet is outside the supplied reference scope.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 14),
-          const Chip(
-            avatar: Icon(Icons.check_circle_rounded, color: AppColors.success),
-            label: Text('Ready to redeem'),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
 void _acknowledgeShare(BuildContext context) {
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
-      content: Text('Share preview prepared for the pitching prototype.'),
+      content: Text('Pratinjau berbagi telah disiapkan untuk prototype ini.'),
     ),
   );
 }

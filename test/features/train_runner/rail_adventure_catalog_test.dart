@@ -16,7 +16,7 @@ void main() {
     expect(railAdventureSkins.map((skin) => skin.id).toSet(), hasLength(5));
     expect(
       railAdventureSkins.every(
-        (skin) => skin.assetPath.endsWith('.png') && skin.name.isNotEmpty,
+        (skin) => skin.assetPath.endsWith('.webp') && skin.name.isNotEmpty,
       ),
       isTrue,
     );
@@ -28,6 +28,29 @@ void main() {
             (skin) => skin.coinPrice > 0 && skin.distanceRequirementKm > 0,
           ),
       isTrue,
+    );
+  });
+
+  test('city missions have ordered targets and distinct coin rewards', () {
+    expect(railAdventureMissions, hasLength(3));
+    expect(
+      railAdventureMissions.map((mission) => mission.targetScore),
+      orderedEquals([4000, 8000, 10000]),
+    );
+    expect(
+      railAdventureMissions.map((mission) => mission.rewardCoins),
+      orderedEquals([5, 10, 15]),
+    );
+    expect(nextRailAdventureMission(const <String>{})?.id, 'jakarta_explorer');
+    expect(
+      nextRailAdventureMission(const {'jakarta_explorer'})?.id,
+      'cirebon_navigator',
+    );
+    expect(
+      nextRailAdventureMission(
+        railAdventureMissions.map((mission) => mission.id).toSet(),
+      ),
+      isNull,
     );
   });
 }

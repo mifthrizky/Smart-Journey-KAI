@@ -9,10 +9,17 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../data/mock/mock_assistant.dart';
 import '../../../data/models/assistant_message.dart';
+import '../../../data/models/daily_engagement.dart';
+import '../../../data/models/smart_journey.dart';
 import '../../../shared/state/demo_state.dart';
 
 class JourneyAssistantScreen extends ConsumerStatefulWidget {
-  const JourneyAssistantScreen({super.key});
+  const JourneyAssistantScreen({
+    this.entryContext = AssistantEntryContext.home,
+    super.key,
+  });
+
+  final AssistantEntryContext entryContext;
 
   @override
   ConsumerState<JourneyAssistantScreen> createState() =>
@@ -176,6 +183,9 @@ class _JourneyAssistantScreenState
     final messages = ref.watch(
       demoControllerProvider.select((state) => state.assistantMessages),
     );
+    final preferences = ref.watch(
+      demoControllerProvider.select((state) => state.smartJourneyPreferences),
+    );
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
     return ColoredBox(
@@ -195,6 +205,8 @@ class _JourneyAssistantScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  _SmartJourneyContext(preferences: preferences),
+                  const SizedBox(height: 14),
                   if (_introStage >= 1)
                     _Reveal(
                       reducedMotion: reducedMotion,
@@ -221,12 +233,16 @@ class _JourneyAssistantScreenState
                       child: _RecommendationCard(
                         selectedTrain: _selectedTrain,
                         onSelected: (trainName) {
+                          _demoController.recordAssistantRecommendationViewed();
                           setState(() => _selectedTrain = trainName);
                           _showMessage(
                             '$trainName dipilih sebagai data contoh.',
                           );
                         },
-                        onCheckSchedule: _showDataSheet,
+                        onCheckSchedule: () {
+                          _demoController.recordAssistantRecommendationViewed();
+                          _showDataSheet();
+                        },
                       ),
                     ),
                     for (final message in messages.skip(3))
@@ -237,6 +253,7 @@ class _JourneyAssistantScreenState
             ),
           ),
           _MessageComposer(
+            entryContext: widget.entryContext,
             controller: _messageController,
             enabled: _pendingReplyId == null,
             onSend: _sendMessage,
@@ -262,6 +279,46 @@ class _JourneyAssistantScreenState
       showDragHandle: true,
       isScrollControlled: true,
       builder: (context) => const _DataInfoSheet(),
+    );
+  }
+}
+
+class _SmartJourneyContext extends StatelessWidget {
+  const _SmartJourneyContext({required this.preferences});
+
+  final SmartJourneyPreferences preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('assistant-smart-journey-context'),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEDF3FF),
+        borderRadius: AppRadii.compactCard,
+        border: Border.all(color: const Color(0xFFD8E3FF)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.auto_awesome_rounded,
+            size: 20,
+            color: AppColors.kaiBlue,
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              'Smart Journey · ${preferences.activeLabels.join(' · ')}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: AppColors.navy,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -300,7 +357,7 @@ class _AssistantHeader extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: onBack,
-                    tooltip: 'Back',
+                    tooltip: 'Kembali',
                     icon: const Icon(
                       Icons.arrow_back_rounded,
                       color: AppColors.white,
@@ -353,7 +410,7 @@ class _AssistantHeader extends StatelessWidget {
                     ),
                   ),
                   PopupMenuButton<_AssistantMenuAction>(
-                    tooltip: 'More options',
+                    tooltip: 'Opsi lainnya',
                     color: AppColors.white,
                     iconColor: AppColors.white,
                     onSelected: (action) {
@@ -553,10 +610,10 @@ class _AssistantAvatar extends StatelessWidget {
           border: Border.all(color: const Color(0xFFDCE7FA)),
         ),
         child: Transform.scale(
-          scale: 1.12,
+          scale: 1.04,
           alignment: Alignment.topCenter,
           child: Image.asset(
-            'assets/images/assistant/loko_assistant.png',
+            'assets/images/assistant/loko_companion_v2.webp',
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
             filterQuality: FilterQuality.high,
@@ -837,6 +894,7 @@ class _TrainRow extends StatelessWidget {
 
 class _MessageComposer extends StatelessWidget {
   const _MessageComposer({
+    required this.entryContext,
     required this.controller,
     required this.enabled,
     required this.onSend,
@@ -844,6 +902,7 @@ class _MessageComposer extends StatelessWidget {
     required this.onMicrophone,
   });
 
+  final AssistantEntryContext entryContext;
   final TextEditingController controller;
   final bool enabled;
   final VoidCallback onSend;
@@ -852,10 +911,27 @@ class _MessageComposer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const suggestions = {
-      'Cek jadwal': 'Ada jadwal ke Yogyakarta?',
-      'Pesan makan': 'Bagaimana cara pesan makan?',
-      'Info stasiun': 'Bagaimana cek informasi stasiun Purwokerto?',
+    final suggestions = switch (entryContext) {
+      AssistantEntryContext.home => const {
+        'Cek jadwal': 'Ada jadwal ke Yogyakarta?',
+        'Rekomendasi': 'Apa rekomendasi perjalanan untukku?',
+        'RailFood': 'Bagaimana cara pesan makan?',
+      },
+      AssistantEntryContext.tickets => const {
+        'Fasilitas': 'Apa fasilitas di Taksaka 84?',
+        'Reminder': 'Bagaimana mengatur pengingat tiba?',
+        'E-ticket': 'Bagaimana melihat e-ticket saya?',
+      },
+      AssistantEntryContext.liveJourney => const {
+        'Info stasiun': 'Bagaimana cek informasi stasiun Purwokerto?',
+        'Pesan makan': 'Bagaimana cara pesan makan?',
+        'Waktu tiba': 'Bagaimana memastikan waktu tiba?',
+      },
+      AssistantEntryContext.jelajah => const {
+        'Misi hari ini': 'Apa misi Jelajah hari ini?',
+        'Poin Rail': 'Bagaimana cara mendapatkan Poin Rail?',
+        'Badge': 'Bagaimana cara membuka badge Jelajah?',
+      },
     };
     return SafeArea(
       top: false,
@@ -933,14 +1009,14 @@ class _MessageComposer extends StatelessWidget {
                   children: [
                     IconButton(
                       onPressed: enabled ? onMicrophone : null,
-                      tooltip: 'Simulated voice input',
+                      tooltip: 'Input suara simulasi',
                       icon: const Icon(Icons.mic_none_rounded),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(right: 5),
                       child: IconButton.filled(
                         onPressed: enabled ? onSend : null,
-                        tooltip: 'Send message',
+                        tooltip: 'Kirim pesan',
                         icon: const Icon(Icons.send_rounded, size: 19),
                         style: IconButton.styleFrom(
                           backgroundColor: AppColors.kaiBlue,

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jelajah_nusantara/app/app.dart';
 import 'package:jelajah_nusantara/app/router.dart';
 import 'package:jelajah_nusantara/core/constants/app_routes.dart';
+import 'package:jelajah_nusantara/shared/state/demo_persistence.dart';
 import 'package:jelajah_nusantara/shared/state/demo_state.dart';
 
 void main() {
@@ -29,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Live Journey'), findsOneWidget);
-    expect(find.text('On Schedule'), findsOneWidget);
+    expect(find.text('Tepat waktu'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Notify before arrival'),
@@ -62,7 +63,7 @@ void main() {
     expect(find.text('Yogyakarta Explorer'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byTooltip('Close achievement'));
+    await tester.tap(find.byTooltip('Tutup achievement'));
     await tester.pumpAndSettle();
     router.go(AppRoutes.liveJourneyPath);
     await tester.pumpAndSettle();
@@ -110,16 +111,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Purwokerto Station Guide'), findsOneWidget);
-    expect(find.text('Station facilities'), findsOneWidget);
-    expect(find.text('Notify me before arrival'), findsOneWidget);
+    expect(find.text('Fasilitas stasiun'), findsOneWidget);
+    expect(find.text('Smart Journey personal'), findsOneWidget);
+    expect(find.text('Rekomendasi RailFood'), findsOneWidget);
+    expect(find.text('Ingatkan sebelum tiba'), findsOneWidget);
+    expect(
+      container
+          .read(demoControllerProvider)
+          .engagementEvents
+          .map((event) => event.name),
+      contains(EngagementEventNames.stationGuideOpened),
+    );
 
-    await tester.tap(find.text('Notify me before arrival'));
+    await tester.scrollUntilVisible(
+      find.text('Tambahkan ke perjalanan'),
+      220,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Tambahkan ke perjalanan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ditambahkan ke perjalanan'), findsOneWidget);
+    expect(
+      container
+          .read(demoControllerProvider)
+          .engagementEvents
+          .map((event) => event.name),
+      contains(EngagementEventNames.partnerOfferAdded),
+    );
+
+    await tester.tap(find.text('Ingatkan sebelum tiba'));
     await tester.pumpAndSettle();
     expect(
       container.read(demoControllerProvider).arrivalReminderEnabled,
       isTrue,
     );
-    expect(find.text('Arrival reminder is on'), findsOneWidget);
+    expect(find.text('Pengingat kedatangan aktif'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

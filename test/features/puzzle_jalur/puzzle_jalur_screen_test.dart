@@ -24,14 +24,20 @@ void main() {
           find.byKey(const Key('rail-rush-dashboard-scroll')),
           findsOneWidget,
         );
-        expect(find.text('LEVEL 05 · YOGYAKARTA'), findsOneWidget);
         expect(find.byKey(const Key('rail-rush-start-button')), findsOneWidget);
+        expect(find.text('CARA BERMAIN'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('LEVEL 05 · YOGYAKARTA'),
+          240,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('LEVEL 05 · YOGYAKARTA'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
   }
 
-  testWidgets('game starts timer on first rotation and limits hints', (
+  testWidgets('tutorial holds timer, then independent input starts Rush', (
     tester,
   ) async {
     await _setViewport(tester, const Size(390, 844));
@@ -40,14 +46,39 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('rail-rush-start-button')));
     await tester.pumpAndSettle();
-    expect(find.text('Putar ubin, lalu sambungkan jalur'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('rail-rush-tile-0')));
+    expect(find.byKey(const Key('rail-rush-tutorial')), findsOneWidget);
+    expect(find.text('PERIKSA JALUR'), findsOneWidget);
+    final seeded = RailRushBoardState.seeded(
+      railRushLevels.first,
+      hashSeed('campaign|1|0'),
+    );
+    final target = railRushLevels.first.path.firstWhere(
+      (index) => !seeded.tiles[index].isCorrect,
+    );
+    final turns = seeded.clockwiseTurnsToSolution(target);
+    for (var i = 0; i < turns; i++) {
+      await tester.tap(find.byKey(Key('rail-rush-tile-$target')));
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(
+      find.byKey(const Key('rail-rush-tutorial-continue')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('rail-rush-tutorial-continue')));
+    await tester.pump();
+    expect(find.textContaining('PUTAR UBIN UNTUK MULAI'), findsOneWidget);
+    final independent = List.generate(
+      16,
+      (index) => index,
+    ).firstWhere((index) => index != target && !seeded.tiles[index].isEmpty);
+    await tester.tap(find.byKey(Key('rail-rush-tile-$independent')));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('RUSH DIMULAI', findRichText: true), findsNothing);
+    expect(find.textContaining('RUSH DIMULAI'), findsOneWidget);
     for (var i = 0; i < 4; i++) {
       await tester.tap(find.byKey(const Key('rail-rush-hint-button')));
       await tester.pump();
     }
+    expect(find.byKey(const Key('rail-rush-hint-guidance')), findsOneWidget);
     expect(find.text('0'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -69,6 +100,7 @@ void main() {
     await _setViewport(tester, const Size(430, 932));
     final container = ProviderContainer();
     addTearDown(container.dispose);
+    container.read(demoControllerProvider.notifier).markRailRushTutorialSeen();
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -94,11 +126,13 @@ void main() {
       }
     }
     expect(find.text('Jalur siap — jalankan kereta'), findsOneWidget);
+    expect(find.text('JALANKAN KERETA'), findsOneWidget);
     await tester.tap(find.byKey(const Key('rail-rush-run-button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1400));
     await tester.pump();
     expect(find.text('Tiba di Jakarta'), findsOneWidget);
+    expect(find.textContaining('Cap Jakarta tersimpan'), findsOneWidget);
     expect(
       container.read(demoControllerProvider).railRushHighestUnlockedLevel,
       2,

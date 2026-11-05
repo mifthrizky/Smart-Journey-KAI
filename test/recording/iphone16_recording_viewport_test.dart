@@ -89,10 +89,10 @@ void main() {
     await tester.tap(find.text('Station Guide'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Purwokerto Station Guide'), findsOneWidget);
-    expect(find.text('Notify me before arrival'), findsOneWidget);
+    expect(find.text('Ingatkan sebelum tiba'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byTooltip('Close station guide'));
+    await tester.tap(find.byTooltip('Tutup panduan stasiun'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Simulate arrival in Yogyakarta'),
@@ -121,26 +121,21 @@ void main() {
         child: const JelajahApp(),
       ),
     );
-    router.go(AppRoutes.jelajahPath);
+    router.go(AppRoutes.jelajahExploreLocation);
     await tester.pumpAndSettle();
 
     expect(find.text('942 / 1000 KM'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Yogyakarta Stage'),
+      find.text('Game Perjalanan'),
       450,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Yogyakarta Stage'));
     await tester.pumpAndSettle();
     expect(find.text('Rail Adventure'), findsOneWidget);
     expect(find.text('Rail Rush'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    Navigator.of(tester.element(find.text('Rail Adventure'))).pop();
-    await tester.pumpAndSettle();
-    router.push(AppRoutes.trainRunnerPath);
+    await tester.tap(find.byKey(const Key('game-hub-rail-adventure')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('rail-adventure-lobby')), findsOneWidget);

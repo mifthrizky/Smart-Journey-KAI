@@ -1,4 +1,4 @@
-package com.jelajahnusantara.jelajah_nusantara
+package com.mifthrizky.jelajahnusantara
 
 import io.flutter.embedding.android.FlutterActivity
 

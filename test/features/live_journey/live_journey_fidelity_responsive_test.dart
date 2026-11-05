@@ -28,6 +28,43 @@ void main() {
     router.go(AppRoutes.liveJourneyPath);
     await tester.pumpAndSettle();
 
+    final header = tester.widget<Container>(
+      find.byKey(const Key('live-journey-header')),
+    );
+    final headerDecoration = header.decoration! as BoxDecoration;
+    final headerRect = tester.getRect(
+      find.byKey(const Key('live-journey-header')),
+    );
+    final backRect = tester.getRect(
+      find.byKey(const Key('live-journey-back-button')),
+    );
+    final titleRect = tester.getRect(
+      find.byKey(const Key('live-journey-header-title')),
+    );
+    final subtitleRect = tester.getRect(
+      find.byKey(const Key('live-journey-header-subtitle')),
+    );
+    final headerArtwork = tester.widget<Image>(
+      find.descendant(
+        of: find.byKey(const Key('live-journey-header')),
+        matching: find.byType(Image),
+      ),
+    );
+
+    expect(headerRect.height, closeTo(104, 0.1));
+    expect(backRect.size, const Size(44, 44));
+    expect(titleRect.left, greaterThanOrEqualTo(60));
+    expect(subtitleRect.left, closeTo(titleRect.left, .1));
+    expect(
+      (headerArtwork.image as AssetImage).assetName,
+      'assets/images/live_journey/live_header_scene.webp',
+    );
+    expect(
+      headerDecoration.borderRadius,
+      const BorderRadius.vertical(bottom: Radius.circular(30)),
+    );
+    expect(header.clipBehavior, Clip.antiAlias);
+
     await tester.scrollUntilVisible(
       find.text('Station Guide'),
       350,

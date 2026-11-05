@@ -2,200 +2,120 @@
 
 > Optimalisasi pengalaman perjalanan pada Access by KAI melalui ekosistem Smart Journey dan gamifikasi untuk meningkatkan engagement dan loyalitas pelanggan.
 
-Jelajah Nusantara adalah prototype aplikasi Flutter yang menyatukan pendamping perjalanan, visualisasi perjalanan, achievement, loyalty journey, serta dua mini-game bertema kereta. Prototype ini dirancang sebagai konsep pengembangan pengalaman digital Access by KAI dari sebelum keberangkatan hingga setelah perjalanan selesai.
+Jelajah Nusantara adalah prototype Flutter frontend-only yang mematangkan customer lifecycle dari tiket aktif, personalisasi, pendamping perjalanan, achievement, reward, hingga re-engagement. Seluruh jadwal, tracking, reward, Poin Rail, referral, dan partner offer adalah data simulasi untuk pitching.
 
-![Gambaran produk Jelajah Nusantara](reference/img/00_Jelajah%20Nusantara%20presentation.png)
+## Produk
 
-## Nilai utama
-
-- **Jelajah Nusantara** mencatat progres jarak dan destinasi menjadi milestone, badge, serta reward.
-- **Journey Assistant** menghadirkan karakter Loko dengan percakapan dan rekomendasi perjalanan berbasis data demo.
-- **Live Journey** memvisualisasikan rute, progres perjalanan, station guide, dan pengingat kedatangan.
-- **Achievement** merayakan perjalanan selesai dan memperbarui progres eksplorasi secara idempotent.
-- **Rail Adventure** mengubah perjalanan menjadi endless runner dengan skin lokomotif, coin, obstacle, boost, dan pergantian suasana kota.
-- **Rail Rush** menghadirkan puzzle rotasi rel lima level dengan timer, hint, combo, rating bintang, Daily Rail, dan badge.
-
-## Alur demo
+- **Tiket Saya** menjelaskan konteks perjalanan dan preferensi Smart Journey.
+- **Journey Assistant** menghadirkan Loko dengan percakapan deterministik sesuai halaman asal.
+- **Live Journey** memvisualisasikan progres, Station Guide, reminder, dan RailFood demo.
+- **Achievement & Rewards Wallet** menutup lifecycle recognition–reward secara idempotent.
+- **Jelajah Nusantara** menyatukan Paspor Harian, misi, eksplorasi, koleksi, badge, dan challenge.
+- **Rail Adventure** adalah endless runner dengan skin lokomotif, coin, jump, duck, boost, tema kota, dan misi.
+- **Rail Rush** adalah puzzle rotasi rel lima level dengan tutorial, timer, hint, combo, Daily Rail, dan badge.
+- **Account** menjadi lifecycle center sekaligus menyediakan reset aman untuk demo berulang.
 
 ```text
-Home
-├── Journey Assistant
-└── Live Journey
-    ├── Station Guide & reminder
-    └── Simulasi tiba di Yogyakarta
-        └── Achievement Unlocked
-            └── Jelajah Nusantara
-                └── Yogyakarta Stage
-                    ├── Rail Adventure
-                    └── Rail Rush
+Tiket Saya → Smart Journey → Home / Journey Assistant
+→ Live Journey → Station Guide / RailFood
+→ Achievement → Rewards Wallet
+→ Jelajah → Paspor Harian / Koleksi / Rail Adventure / Rail Rush
+→ Simpan inspirasi perjalanan berikutnya
 ```
 
-Route utama:
+## Route utama
 
 | Fitur | Route |
 |---|---|
 | Home | `/home` |
-| Journey Assistant | `/assistant` |
+| Journey Assistant | `/assistant?source=home|tickets|liveJourney|jelajah` |
+| Tiket Saya | `/tickets` |
 | Live Journey | `/journey/live` |
 | Achievement | `/journey/achievement` |
-| Jelajah Nusantara | `/jelajah` |
+| Rewards Wallet | `/rewards` |
+| Jelajah — Hari Ini | `/jelajah?section=today` |
+| Jelajah — Eksplorasi | `/jelajah?section=explore` |
+| Jelajah — Koleksi | `/jelajah?section=collection` |
+| Account | `/account` |
 | Rail Adventure | `/games/train-runner` |
 | Rail Rush | `/games/puzzle-jalur` |
 
+Route tidak dikenal menampilkan halaman error bermerek dengan jalan kembali ke Home.
+
 ## Business Model Canvas
 
-### Key Partners
+Prototype membuktikan bagian BMC yang dapat divalidasi melalui produk digital:
 
-- **Ekosistem perjalanan:** KAI Group, penyedia transportasi first–last mile, OTA, dan travel ecosystem.
-- **Ekosistem pariwisata:** dinas pariwisata, pengelola destinasi, KAI Wisata, hotel, dan attraction partners.
-- **Ekosistem loyalty:** KAI Services/RailFood, mitra F&B, merchant, dan UMKM lokal.
-- **Ekosistem teknologi:** penyedia AI, payment, dan digital ecosystem.
-- **Akademik dan inovasi:** Student Innovation Team Politeknik Manufaktur Bandung.
+- **Value proposition:** pengalaman perjalanan end-to-end yang personal, interaktif, dan gamified.
+- **Customer relationship:** Assist → Accompany → Recognize → Reward → Re-engage.
+- **Partner value:** RailFood dan reward merchant direpresentasikan sebagai vertical slice simulasi.
+- **Retention:** Paspor Harian, streak, daily mission, badge, challenge, dan inspirasi perjalanan berikutnya.
+- **Revenue evidence:** partner offer, reward redemption, dan re-engagement dicatat dalam event journal lokal untuk kebutuhan pitch.
 
-### Key Activities
+Key Partner, Cost Structure, integrasi operasional, dan revenue production tidak dipalsukan sebagai fitur aktif. Implementasi production nantinya membutuhkan backend, akun, API KAI, payment, analytics, dan persetujuan partner.
 
-- Menghitung jarak dan mencatat destinasi perjalanan.
-- Mengelola poin, badge, milestone, achievement, challenge, reward, dan benefit.
-- Memberikan rekomendasi perjalanan dan personalisasi berdasarkan preferensi.
-- Menyampaikan informasi serta progres perjalanan melalui Live Journey.
-- Mengembangkan Rail Adventure dan Rail Rush, location-based content, challenge, serta engagement monitoring.
+## Teknologi dan arsitektur
 
-### Key Resources
+- Flutter 3.47.8 / Dart 3.13.7
+- Riverpod untuk state dan controller
+- GoRouter dengan hash routing Web
+- Flame untuk Rail Adventure
+- Audioplayers untuk audio lokal
+- Shared Preferences untuk persistence lokal berversi
+- Flutter Animation dan CustomPainter untuk motion serta visual native
 
-- **Platform dan teknologi:** Access by KAI, API dan data infrastructure, location-based services, AI/personalization engine, serta gamification engine.
-- **Data:** booking, rute, jadwal, customer journey, data operasional, dan interaksi pelanggan.
-- **Loyalty ecosystem:** Railpoin, Access Membership, merchant/reward ecosystem, serta basis pengguna Access by KAI.
-
-### Value Propositions
-
-- Pengalaman perjalanan end-to-end yang lebih personal, interaktif, dan menyenangkan.
-- Achievement berdasarkan jarak, destinasi, event, dan milestone.
-- Rekomendasi rute serta panduan stasiun/destinasi dalam satu journey assistant.
-- Visualisasi progres perjalanan melalui peta interaktif.
-- Gamifikasi berbasis lokasi yang mendorong eksplorasi, engagement, dan perjalanan berulang.
-- Reward yang menghubungkan aktivitas digital dengan ekosistem loyalty.
-
-### Customer Relationships
-
-- Pendampingan dan rekomendasi perjalanan personal.
-- Journey serta achievement tracking.
-- Engagement berbasis event dan post-journey.
-- Loyalty reward dan benefit.
-- Siklus hubungan: **Assist → Accompany → Recognize → Reward → Re-engage**.
-
-### Channels
-
-- Access by KAI sebagai kanal digital utama.
-- Journey Assistant, Live Journey, Jelajah Nusantara, achievement, dan Railpoin di dalam aplikasi.
-- Push notification dan personalized journey notification.
-- Email dan loyalty campaign.
-- Digital touchpoint serta e-boarding di stasiun.
-
-### Customer Segments
-
-- **Segmen utama:** pengguna aplikasi kereta eksisting, pelaku perjalanan antarkota Jawa dan Sumatra, serta frequent traveler.
-- **Segmen potensial:** leisure/tourism dan international traveler, pemudik, pengguna muda dan digital-savvy, business/middle-class traveler, serta luxury/VVIP segment.
-
-### Cost Structure
-
-- Pengembangan aplikasi, gamifikasi, AI/personalization, integrasi API, dan pengelolaan data.
-- Infrastruktur, operasional, maintenance, serta monitoring sistem.
-- Pengembangan konten dan fitur.
-- Railpoin, reward, benefit, kampanye pemasaran, serta event activation.
-
-### Revenue Streams
-
-- **Direct/incremental:** pembelian tiket berulang, cross-selling layanan perjalanan tambahan, ancillary travel services, dan partner-based commercial opportunities.
-- **Indirect:** customer retention, engagement yang lebih tinggi, peningkatan purchase frequency, dan customer lifetime value.
-- Siklus nilai: **pengalaman lebih baik → engagement → retensi → loyalitas → repeat journey → business return**.
-
-## Status prototype
-
-Implementasi saat ini adalah **frontend-only pitching prototype** dengan mock data deterministik dan state lokal. Fitur yang sudah dapat didemokan:
-
-- Home dashboard dan navigasi utama.
-- Percakapan Journey Assistant dengan typing indicator.
-- Live Journey, Station Guide, reminder, dan simulasi kedatangan.
-- Achievement cinematic dan progres Jelajah.
-- Badge, milestone, Explore More, dan game selector.
-- Rail Adventure yang playable dengan lima skin, coin economy, jump, duck, boost, obstacle, serta tiga tema perjalanan.
-- Rail Rush yang playable dengan lima level, timer 60 detik, hint, combo, Daily Rail, rating bintang, persistence lokal, dan reward akhir.
-- Layout responsif untuk `360×800`, `390×844`, `393×852` (iPhone 16), dan `430×932` logical pixels.
-
-Prototype belum terhubung ke backend, autentikasi, pembayaran, AI generatif, jadwal kereta langsung, live tracking operasional, akun Access by KAI, atau Railpoin produksi. Seluruh jadwal, posisi, tarif, reward, dan respons assistant harus diperlakukan sebagai data demonstrasi.
-
-## Teknologi
-
-- Flutter dan Dart
-- Riverpod untuk state management
-- GoRouter untuk navigasi
-- Flame untuk gameplay Rail Adventure
-- Audioplayers untuk musik dan efek suara lokal
-- Shared Preferences untuk progres lokal Rail Rush
-- CustomPainter dan Flutter Animation untuk visual serta motion
-
-Tidak ada backend dependency pada repository ini.
+Tidak ada backend, login, payment gateway, live KAI API, atau AI API.
 
 ## Menjalankan aplikasi
-
-Prasyarat: Flutter SDK yang kompatibel dengan Dart `^3.10.7` dan browser Chrome untuk target Web.
 
 ```bash
 flutter pub get
 flutter run -d chrome
 ```
 
-Untuk memilih port yang tetap:
-
-```bash
-flutter run -d chrome --web-port 56823
-```
-
-Build Web release:
-
-```bash
-flutter build web --release --no-wasm-dry-run
-```
+Untuk viewport demo iPhone 16 gunakan `393×852` logical pixels. Panduan rekaman ada di [docs/iphone16-recording-runbook.md](docs/iphone16-recording-runbook.md).
 
 ## Validasi
 
 ```bash
 flutter analyze --no-pub
 flutter test --no-pub
-flutter build web --debug --no-pub --no-wasm-dry-run
+flutter build web --release --no-pub --no-wasm-dry-run \
+  --base-href /jelajah-nusantara-smart-journey/
 ```
 
-Target utama prototype adalah Web. Project Android tersedia, tetapi build Android memerlukan versi JDK yang kompatibel dengan Flutter/Gradle pada mesin pengembang.
+Viewport yang dijaga: `360×800`, `390×844`, `393×852`, `430×932`, dan Android `1080×2400`.
 
-## Rekaman demo iPhone 16
+## Build dan distribusi
 
-Repository menyediakan alur rekaman pada viewport `393×852` logical pixels. Panduan lengkap terdapat di [docs/iphone16-recording-runbook.md](docs/iphone16-recording-runbook.md).
+- Package Android: `com.mifthrizky.jelajahnusantara`
+- Version: `1.0.0+1`
+- Web: [GitHub Pages](https://mifthrizky.github.io/jelajah-nusantara-smart-journey/)
+- Workflow: `.github/workflows/deploy-web.yml`
 
-```powershell
-.\tool\recording\preflight_iphone16.ps1
-.\tool\recording\launch_iphone16_session.ps1
-```
-
-File rekaman mentah tidak disimpan di Git karena ukurannya besar.
-
-## Struktur project
+Signing Android membaca `android/key.properties` atau environment berikut:
 
 ```text
-lib/
-├── app/                 # app shell dan routing
-├── core/                # theme, constants, dan utilities
-├── data/                # model dan mock data
-├── features/            # seluruh layar dan game
-└── shared/              # state serta reusable widgets
-assets/
-├── audio/               # musik dan sound effect lokal
-├── fonts/               # font lokal
-└── images/              # artwork aplikasi dan game
-docs/                    # specification, manifest, dan laporan validasi
-reference/               # gambar, HTML, teks, dan video referensi
-test/                    # unit, widget, flow, dan responsive tests
-tool/recording/          # preflight serta konfigurasi rekaman demo
+JELAJAH_KEYSTORE_PATH
+JELAJAH_STORE_PASSWORD
+JELAJAH_KEY_ALIAS
+JELAJAH_KEY_PASSWORD
 ```
+
+Gunakan `android/key.properties.example` sebagai template. Keystore dan password tidak boleh dikomit.
+
+```bash
+flutter build apk --release --no-pub
+flutter build appbundle --release --no-pub
+```
+
+## Reset demo
+
+Masuk ke **Account → Mode Demo → Atur ulang demo**. Konfirmasi akan menghapus journey, reward, wallet, daily check-in, percakapan Assistant, progres Rail Adventure, Rail Rush, serta event journal, menunggu persistence selesai, lalu kembali ke Home.
+
+## Aset
+
+Runtime hanya mendaftarkan aset yang digunakan. Panorama memakai WebP lossy; badge, Loko, skin, dan aset transparan memakai WebP lossless. Master app icon ada di `assets/branding/jelajah_app_icon_1024.png`; sumber PNG desain lama tetap dipertahankan tetapi tidak dibundel.
 
 ## Dokumentasi
 
@@ -203,9 +123,8 @@ tool/recording/          # preflight serta konfigurasi rekaman demo
 - [Page map](docs/page-map.md)
 - [Asset manifest](docs/asset-manifest.md)
 - [Implementation plan](docs/implementation-plan.md)
-- [Phase 6 validation](docs/phase-6-validation.md)
-- [Rail Adventure validation](docs/train-runner-validation.md)
-- [Rail Rush validation](docs/puzzle-jalur-validation.md)
+- [Final demo checklist](docs/final-demo-checklist.md)
+- [BMC Smart Journey validation](docs/bmc-smart-journey-validation.md)
 
 ## Tim
 
@@ -213,4 +132,4 @@ tool/recording/          # preflight serta konfigurasi rekaman demo
 - Hanifah Nur Habibah
 - Miftah Rizky Alamsyah
 
-Dikembangkan sebagai frontend prototype untuk kebutuhan pitching dan validasi konsep Jelajah Nusantara.
+Dikembangkan sebagai frontend pitching prototype untuk Jelajah Nusantara.

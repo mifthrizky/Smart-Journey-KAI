@@ -137,6 +137,10 @@ void main() {
       ducking.pressDown();
       expect(ducking.update(.001), isNot(contains(RunnerCue.collision)));
       expect(ducking.status, RunnerStatus.running);
+      for (var i = 0; i < 10; i++) {
+        ducking.update(.05);
+      }
+      expect(ducking.successfulDucks, 1);
     });
 
     test('distance, coins, and broken barriers compose the score', () {

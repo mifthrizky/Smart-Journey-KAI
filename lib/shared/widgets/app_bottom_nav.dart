@@ -17,7 +17,7 @@ class AppBottomNavigation extends StatelessWidget {
     (label: 'Home', icon: Icons.home_outlined, active: Icons.home_rounded),
     (label: 'Train', icon: Icons.train_outlined, active: Icons.train_rounded),
     (
-      label: 'My Tickets',
+      label: 'Tiket',
       icon: Icons.confirmation_number_outlined,
       active: Icons.confirmation_number_rounded,
     ),
@@ -54,6 +54,7 @@ class AppBottomNavigation extends StatelessWidget {
                   button: true,
                   label: item.label,
                   child: InkWell(
+                    key: Key('bottom-nav-$index'),
                     onTap: () => onDestinationSelected(index),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(

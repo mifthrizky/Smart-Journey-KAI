@@ -31,11 +31,15 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/dist/
 /coverage/
 /recordings/
 /assets/images.zip
 /Microsoft/
 /android/local.properties
+/android/key.properties
+*.jks
+*.keystore
 
 # Symbolication related
 app.*.symbols

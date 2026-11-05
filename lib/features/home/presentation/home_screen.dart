@@ -8,6 +8,7 @@ import '../../../core/theme/app_gradients.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../data/models/engagement.dart';
 import '../../../shared/state/demo_state.dart';
 import '../../../shared/widgets/status_pill.dart';
 
@@ -17,6 +18,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(demoControllerProvider);
+    final controller = ref.read(demoControllerProvider.notifier);
     final distanceProgress = (state.distanceKm / 500).clamp(0.0, 1.0);
 
     return ColoredBox(
@@ -34,7 +36,7 @@ class HomeScreen extends ConsumerWidget {
                   right: AppSpacing.md,
                   bottom: -70,
                   child: _PayCard(
-                    railPoints: state.customer.railPoints,
+                    railPoints: state.railPoints,
                     level: state.customer.level,
                   ),
                 ),
@@ -58,14 +60,28 @@ class HomeScreen extends ConsumerWidget {
               child: _ExplorationCard(
                 distanceKm: state.distanceKm,
                 progress: distanceProgress,
-                onTap: () => context.go(AppRoutes.jelajahPath),
+                onTap: () => context.go(AppRoutes.jelajahExploreLocation),
               ),
             ),
+            if (state.isJourneyComplete) ...[
+              const SizedBox(height: AppSpacing.md),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: _PostJourneyCard(
+                  inspirationSaved: state.isJourneyIdeaSaved(
+                    bandungJourneyIdea.id,
+                  ),
+                  onRewards: () => context.push(AppRoutes.rewardsPath),
+                  onSaveInspiration: () =>
+                      controller.saveNextJourneyIdea(bandungJourneyIdea.id),
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: _QuickActions(
-                onAssistant: () => context.push(AppRoutes.assistantPath),
+                onToday: () => context.go(AppRoutes.jelajahTodayLocation),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -74,14 +90,130 @@ class HomeScreen extends ConsumerWidget {
                 AppSpacing.md,
                 0,
                 AppSpacing.md,
-                AppSpacing.xl,
+                88,
               ),
               child: _JelajahBanner(
-                onTap: () => context.go(AppRoutes.jelajahPath),
+                onTap: () => context.go(AppRoutes.jelajahExploreLocation),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PostJourneyCard extends StatelessWidget {
+  const _PostJourneyCard({
+    required this.inspirationSaved,
+    required this.onRewards,
+    required this.onSaveInspiration,
+  });
+
+  final bool inspirationSaved;
+  final VoidCallback onRewards;
+  final VoidCallback onSaveInspiration;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('home-post-journey-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F7FF),
+        borderRadius: AppRadii.card,
+        border: Border.all(color: const Color(0xFFDDE5FA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: const BoxDecoration(
+                  color: AppColors.goldSurface,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Color(0xFFA66D00),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Cerita perjalanan selesai',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppColors.navy,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'Yogyakarta Explorer · Free Meal Voucher tersedia',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: AppColors.gray),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            bandungJourneyIdea.title,
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(color: AppColors.navy),
+          ),
+          Text(
+            bandungJourneyIdea.description,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppColors.gray),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onRewards,
+                  child: const Text('Lihat reward'),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: FilledButton.icon(
+                  key: const Key('save-bandung-inspiration'),
+                  onPressed: inspirationSaved ? null : onSaveInspiration,
+                  icon: Icon(
+                    inspirationSaved
+                        ? Icons.bookmark_added_rounded
+                        : Icons.bookmark_add_outlined,
+                    size: 18,
+                  ),
+                  label: Text(
+                    inspirationSaved ? 'Tersimpan' : 'Simpan Bandung',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Rekomendasi lokal · jadwal dan harga tidak ditampilkan.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: const Color(0xFF7B86A0),
+              fontSize: 11,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -109,7 +241,7 @@ class _HomeHeader extends StatelessWidget {
                 top: -46,
                 bottom: 10,
                 child: Image.asset(
-                  'assets/images/home/home_header_scene.png',
+                  'assets/images/home/home_header_scene.webp',
                   fit: BoxFit.cover,
                   alignment: const Alignment(.06, .2),
                   filterQuality: FilterQuality.high,
@@ -421,7 +553,7 @@ class _PayCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 InkWell(
-                  onTap: () => context.go(AppRoutes.jelajahPath),
+                  onTap: () => context.go(AppRoutes.jelajahExploreLocation),
                   borderRadius: AppRadii.chip,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -605,7 +737,7 @@ class _NextJourneyCard extends StatelessWidget {
                 ),
               ),
               const StatusPill(
-                label: 'On Schedule',
+                label: 'Tepat waktu',
                 icon: Icons.check_circle,
                 tone: StatusPillTone.success,
               ),
@@ -755,9 +887,9 @@ class _MiniBadge extends StatelessWidget {
 }
 
 class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.onAssistant});
+  const _QuickActions({required this.onToday});
 
-  final VoidCallback onAssistant;
+  final VoidCallback onToday;
 
   @override
   Widget build(BuildContext context) {
@@ -765,7 +897,10 @@ class _QuickActions extends StatelessWidget {
       (
         Icons.restaurant_outlined,
         'RailFood',
-        () => _showPrototypeMessage(context, 'RailFood is outside this demo.'),
+        () => _showPrototypeMessage(
+          context,
+          'RailFood demo tersedia melalui Station Guide di Live Journey.',
+        ),
       ),
       (
         Icons.train_rounded,
@@ -775,7 +910,7 @@ class _QuickActions extends StatelessWidget {
           'Station directory is outside this demo.',
         ),
       ),
-      (Icons.auto_awesome_rounded, 'Journey\nAssistant', onAssistant),
+      (Icons.today_rounded, 'Aktivitas\nHari Ini', onToday),
       (
         Icons.grid_view_rounded,
         'Show more',
@@ -845,7 +980,7 @@ class _JelajahBanner extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: Image.asset(
-                  'assets/images/home/jelajah_promo_train.png',
+                  'assets/images/home/jelajah_promo_train.webp',
                   fit: BoxFit.cover,
                   alignment: Alignment.centerRight,
                   filterQuality: FilterQuality.high,

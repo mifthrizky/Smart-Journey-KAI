@@ -3,6 +3,7 @@
 ## Implemented
 
 - Replaced the coarse header, Java landmass, conductor avatar, achievement skyline, and painted medallion with the approved candidate B raster artwork.
+- Matched the Jelajah shell with a clipped 30 px lower header radius and removed the former negative body overlap so the silhouette stays visible.
 - Kept route segments, station labels, train marker, progress, achievement ribbon copy, cards, and controls native Flutter.
 - Added a finite shimmer/pulse pass to the active route and train marker.
 - Rebuilt Station Guide as a responsive premium bottom sheet with staggered content, station context, facilities, transfer guidance, local-data disclosure, and a shared reminder toggle.

@@ -69,6 +69,7 @@ class TrainRunnerWorld {
   double duckRemaining = 0;
   int tickets = 0;
   int obstaclesBroken = 0;
+  int successfulDucks = 0;
 
   double _takeoffGraceRemaining = 0;
   double _jumpBufferRemaining = 0;
@@ -101,6 +102,7 @@ class TrainRunnerWorld {
     duckRemaining = 0;
     tickets = 0;
     obstaclesBroken = 0;
+    successfulDucks = 0;
     _takeoffGraceRemaining = 0;
     _jumpBufferRemaining = 0;
     _scriptedSpawnIndex = 0;
@@ -161,9 +163,11 @@ class TrainRunnerWorld {
       if (entity.resolved || entity.kind != RunnerEntityKind.obstacle) continue;
       if (entity.x < playerX - playerHitboxWidth) {
         entity.resolved = true;
-        if (entity.obstacleType == RunnerObstacleType.overhead &&
-            tutorialStep == RunnerTutorialStep.duck) {
-          tutorialStep = RunnerTutorialStep.boost;
+        if (entity.obstacleType == RunnerObstacleType.overhead && isDucking) {
+          successfulDucks++;
+          if (tutorialStep == RunnerTutorialStep.duck) {
+            tutorialStep = RunnerTutorialStep.boost;
+          }
         }
       }
     }

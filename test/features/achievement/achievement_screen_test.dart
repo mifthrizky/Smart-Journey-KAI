@@ -7,9 +7,7 @@ import 'package:jelajah_nusantara/core/constants/app_routes.dart';
 import 'package:jelajah_nusantara/shared/state/demo_state.dart';
 
 void main() {
-  testWidgets('achievement renders unlocked state and local reward details', (
-    tester,
-  ) async {
+  testWidgets('achievement opens the unified rewards wallet', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -34,13 +32,15 @@ void main() {
     expect(find.text('942 / 1,000 KM'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('VIEW MY REWARDS'),
+      find.text('LIHAT REWARD SAYA'),
       400,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('VIEW MY REWARDS'));
+    await tester.tap(find.text('LIHAT REWARD SAYA'));
     await tester.pumpAndSettle();
-    expect(find.text('Ready to redeem'), findsOneWidget);
+    expect(find.text('Rewards Wallet'), findsOneWidget);
+    expect(find.text('Free Meal Voucher'), findsOneWidget);
+    expect(find.text('1.250'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -66,11 +66,12 @@ void main() {
     router.go(AppRoutes.achievementPath);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Close achievement'));
+    await tester.tap(find.byTooltip('Tutup achievement'));
     await tester.pumpAndSettle();
 
     expect(find.text('Every kilometre tells a story'), findsOneWidget);
-    expect(find.text('942 / 1000 KM'), findsOneWidget);
+    expect(find.text('Koleksi Rina'), findsOneWidget);
+    expect(find.text('942'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

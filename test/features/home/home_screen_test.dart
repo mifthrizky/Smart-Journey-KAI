@@ -3,18 +3,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jelajah_nusantara/app/app.dart';
+import 'package:jelajah_nusantara/app/router.dart';
+import 'package:jelajah_nusantara/core/constants/app_routes.dart';
+import 'package:jelajah_nusantara/data/models/engagement.dart';
+import 'package:jelajah_nusantara/shared/state/demo_state.dart';
 
 void main() {
   testWidgets('selected Home artwork is bundled', (tester) async {
     final header = await rootBundle.load(
-      'assets/images/home/home_header_scene.png',
+      'assets/images/home/home_header_scene.webp',
     );
     final banner = await rootBundle.load(
-      'assets/images/home/jelajah_promo_train.png',
+      'assets/images/home/jelajah_promo_train.webp',
     );
 
-    expect(header.lengthInBytes, greaterThan(100000));
-    expect(banner.lengthInBytes, greaterThan(100000));
+    expect(header.lengthInBytes, greaterThan(20000));
+    expect(banner.lengthInBytes, greaterThan(50000));
   });
 
   for (final size in [
@@ -41,7 +45,7 @@ void main() {
                 widget is Image &&
                 widget.image is AssetImage &&
                 (widget.image as AssetImage).assetName ==
-                    'assets/images/home/home_header_scene.png',
+                    'assets/images/home/home_header_scene.webp',
           ),
           findsOneWidget,
         );
@@ -57,7 +61,7 @@ void main() {
                 widget is Image &&
                 widget.image is AssetImage &&
                 (widget.image as AssetImage).assetName ==
-                    'assets/images/home/jelajah_promo_train.png',
+                    'assets/images/home/jelajah_promo_train.webp',
           ),
           findsOneWidget,
         );
@@ -90,6 +94,44 @@ void main() {
     expect(
       find.text('Intercity schedules are outside this demo.'),
       findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('completed journey offers wallet and saveable Bandung idea', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.read(demoControllerProvider.notifier).completeJourney();
+    final router = container.read(appRouterProvider);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const JelajahApp(),
+      ),
+    );
+    router.go(AppRoutes.homePath);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Cerita perjalanan selesai'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Lihat reward'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('save-bandung-inspiration')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tersimpan'), findsOneWidget);
+    expect(
+      container.read(demoControllerProvider).savedJourneyIdeaIds,
+      contains(bandungJourneyIdea.id),
     );
     expect(tester.takeException(), isNull);
   });

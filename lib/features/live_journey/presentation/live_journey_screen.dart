@@ -6,12 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_gradients.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../data/models/engagement.dart';
 import '../../../data/models/journey.dart';
 import '../../../shared/state/demo_state.dart';
+import '../../../shared/widgets/compact_journey_header.dart';
 import '../../../shared/widgets/primary_gradient_button.dart';
 import '../../../shared/widgets/status_pill.dart';
 
@@ -29,70 +30,69 @@ class LiveJourneyScreen extends ConsumerWidget {
         child: Column(
           children: [
             _LiveHeader(journey: journey),
-            Transform.translate(
-              offset: const Offset(0, -12),
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF8FAFF),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.xl,
-                ),
-                child: Column(
-                  children: [
-                    _RouteOverviewCard(journey: journey),
-                    const SizedBox(height: AppSpacing.md),
-                    _JourneyProgressCard(journey: journey),
-                    const SizedBox(height: AppSpacing.md),
-                    _StationTimeline(stations: journey.stations),
-                    const SizedBox(height: AppSpacing.md),
-                    _UnlockTeaser(
-                      currentDistance: state.distanceKm,
-                      rewardDistance: journey.distanceRewardKm,
-                      complete: state.isJourneyComplete,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _JourneyAssistantCard(
-                      minutes: journey.minutesToNextStop,
-                      station: journey.nextStop,
-                      reminderEnabled: state.arrivalReminderEnabled,
-                      onGuide: () => _showStationGuide(context, journey),
-                      onReminder: () {
+            Container(
+              color: const Color(0xFFF8FAFF),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                88,
+              ),
+              child: Column(
+                children: [
+                  _RouteOverviewCard(journey: journey),
+                  const SizedBox(height: AppSpacing.md),
+                  _JourneyProgressCard(journey: journey),
+                  const SizedBox(height: AppSpacing.md),
+                  _StationTimeline(stations: journey.stations),
+                  const SizedBox(height: AppSpacing.md),
+                  _UnlockTeaser(
+                    currentDistance: state.distanceKm,
+                    rewardDistance: journey.distanceRewardKm,
+                    complete: state.isJourneyComplete,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _JourneyAssistantCard(
+                    minutes: journey.minutesToNextStop,
+                    station: journey.nextStop,
+                    reminderEnabled: state.arrivalReminderEnabled,
+                    onGuide: () {
+                      ref
+                          .read(demoControllerProvider.notifier)
+                          .recordStationGuideOpened();
+                      _showStationGuide(context, journey);
+                    },
+                    onReminder: () {
+                      ref
+                          .read(demoControllerProvider.notifier)
+                          .toggleArrivalReminder();
+                      final enabled = !state.arrivalReminderEnabled;
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              enabled
+                                  ? 'Pengingat kedatangan Purwokerto diaktifkan.'
+                                  : 'Pengingat kedatangan dinonaktifkan.',
+                            ),
+                          ),
+                        );
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _DemoArrivalControl(
+                    completed: state.isJourneyComplete,
+                    onPressed: () {
+                      if (!state.isJourneyComplete) {
                         ref
                             .read(demoControllerProvider.notifier)
-                            .toggleArrivalReminder();
-                        final enabled = !state.arrivalReminderEnabled;
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                enabled
-                                    ? 'Arrival reminder enabled for Purwokerto.'
-                                    : 'Arrival reminder disabled.',
-                              ),
-                            ),
-                          );
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _DemoArrivalControl(
-                      completed: state.isJourneyComplete,
-                      onPressed: () {
-                        if (!state.isJourneyComplete) {
-                          ref
-                              .read(demoControllerProvider.notifier)
-                              .completeJourney();
-                        }
-                        context.push(AppRoutes.achievementPath);
-                      },
-                    ),
-                  ],
-                ),
+                            .completeJourney();
+                      }
+                      context.push(AppRoutes.achievementPath);
+                    },
+                  ),
+                ],
               ),
             ),
           ],
@@ -117,84 +117,24 @@ class _LiveHeader extends StatelessWidget {
       }
     }
 
-    return Container(
-      height: 174,
-      decoration: const BoxDecoration(gradient: AppGradients.header),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/live_journey/live_header_scene.png',
-              fit: BoxFit.cover,
-              alignment: Alignment.bottomCenter,
+    return CompactJourneyHeader(
+      headerKey: const Key('live-journey-header'),
+      backButtonKey: const Key('live-journey-back-button'),
+      titleKey: const Key('live-journey-header-title'),
+      subtitleKey: const Key('live-journey-header-subtitle'),
+      title: 'Live Journey',
+      subtitle: '${journey.serviceLabel} · ${journey.routeLabel}',
+      onBack: goBack,
+      trailing: IconButton(
+        onPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Data perjalanan merupakan simulasi demo.'),
             ),
-          ),
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0x664629C7), Color(0x124629C7)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 12, 10, 14),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: goBack,
-                    tooltip: 'Back',
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      size: 30,
-                      color: AppColors.white,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Live Journey',
-                          style: Theme.of(context).textTheme.headlineLarge
-                              ?.copyWith(color: AppColors.white),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${journey.serviceLabel} · ${journey.routeLabel}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(color: const Color(0xD9FFFFFF)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Journey data is simulated for this demo.',
-                          ),
-                        ),
-                      );
-                    },
-                    tooltip: 'Journey options',
-                    icon: const Icon(Icons.more_horiz, color: AppColors.white),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+          );
+        },
+        tooltip: 'Opsi perjalanan',
+        icon: const Icon(Icons.more_horiz, color: AppColors.white),
       ),
     );
   }
@@ -225,7 +165,7 @@ class _RouteOverviewCard extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: StatusPill(
-                      label: 'On Schedule',
+                      label: 'Tepat waktu',
                       icon: Icons.check_circle,
                       tone: StatusPillTone.success,
                     ),
@@ -258,19 +198,19 @@ class _RouteOverviewCard extends StatelessWidget {
                 _Metric(
                   icon: Icons.speed_rounded,
                   value: '${journey.speedKmh} km/h',
-                  label: 'Speed',
+                  label: 'Kecepatan',
                 ),
                 const _MetricDivider(),
                 _Metric(
                   icon: Icons.location_on_outlined,
                   value: '${journey.traveledKm} KM',
-                  label: 'Traveled',
+                  label: 'Ditempuh',
                 ),
                 const _MetricDivider(),
                 _Metric(
                   icon: Icons.flag_outlined,
                   value: '${journey.remainingKm} KM',
-                  label: 'Remaining',
+                  label: 'Tersisa',
                 ),
               ],
             ),
@@ -315,7 +255,7 @@ class _RouteMapState extends State<_RouteMap>
           children: [
             Positioned.fill(
               child: Image.asset(
-                'assets/images/live_journey/java_map_base.png',
+                'assets/images/live_journey/java_map_base.webp',
                 fit: BoxFit.cover,
               ),
             ),
@@ -991,7 +931,7 @@ class _ConductorAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       image: true,
-      label: 'Journey conductor assistant',
+      label: 'Asisten kondektur perjalanan',
       child: Container(
         width: 58,
         height: 58,
@@ -1001,7 +941,7 @@ class _ConductorAvatar extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: Image.asset(
-          'assets/images/live_journey/conductor_avatar.png',
+          'assets/images/live_journey/conductor_avatar.webp',
           fit: BoxFit.cover,
           alignment: Alignment.topCenter,
         ),
@@ -1180,6 +1120,14 @@ class _StationGuideSheetState extends ConsumerState<_StationGuideSheet>
     final reminderEnabled = ref.watch(
       demoControllerProvider.select((state) => state.arrivalReminderEnabled),
     );
+    final preferences = ref.watch(
+      demoControllerProvider.select((state) => state.smartJourneyPreferences),
+    );
+    final railFoodOffer = ref.watch(
+      demoControllerProvider.select(
+        (state) => state.partnerOfferById(railFoodJourneyOffer.id),
+      ),
+    );
     final journey = widget.journey;
     return Container(
       constraints: BoxConstraints(
@@ -1209,7 +1157,7 @@ class _StationGuideSheetState extends ConsumerState<_StationGuideSheet>
                     interval: const Interval(.18, .62, curve: Curves.easeOut),
                     child: _GuideItem(
                       icon: Icons.train_outlined,
-                      title: 'Arrival',
+                      title: 'Kedatangan',
                       detail:
                           '${journey.platform} in approximately ${journey.minutesToNextStop} minutes',
                     ),
@@ -1220,7 +1168,7 @@ class _StationGuideSheetState extends ConsumerState<_StationGuideSheet>
                     interval: const Interval(.32, .76, curve: Curves.easeOut),
                     child: const _GuideItem(
                       icon: Icons.restaurant_outlined,
-                      title: 'Station facilities',
+                      title: 'Fasilitas stasiun',
                       detail:
                           'Waiting area, toilets, prayer room, and local food court',
                     ),
@@ -1229,13 +1177,26 @@ class _StationGuideSheetState extends ConsumerState<_StationGuideSheet>
                   _GuideReveal(
                     animation: _entrance,
                     interval: const Interval(.46, .88, curve: Curves.easeOut),
-                    child: const _GuideItem(
-                      icon: Icons.directions_walk_rounded,
-                      title: 'Easy transfer',
-                      detail:
-                          'Follow the blue signs toward the main exit and pick-up area',
+                    child: _GuideItem(
+                      icon: Icons.auto_awesome_rounded,
+                      title: 'Smart Journey personal',
+                      detail: preferences.activeLabels.isEmpty
+                          ? 'Panduan perjalanan standar aktif'
+                          : preferences.activeLabels.join(' · '),
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  if (railFoodOffer != null)
+                    _GuideReveal(
+                      animation: _entrance,
+                      interval: const Interval(.52, .94, curve: Curves.easeOut),
+                      child: _RailFoodOfferCard(
+                        offer: railFoodOffer,
+                        onAdd: () => ref
+                            .read(demoControllerProvider.notifier)
+                            .addPartnerOfferToJourney(railFoodOffer.id),
+                      ),
+                    ),
                   const SizedBox(height: 14),
                   _GuideReveal(
                     animation: _entrance,
@@ -1279,8 +1240,8 @@ class _StationGuideSheetState extends ConsumerState<_StationGuideSheet>
                               ),
                               label: Text(
                                 reminderEnabled
-                                    ? 'Arrival reminder is on'
-                                    : 'Notify me before arrival',
+                                    ? 'Pengingat kedatangan aktif'
+                                    : 'Ingatkan sebelum tiba',
                               ),
                             ),
                           ),
@@ -1293,6 +1254,109 @@ class _StationGuideSheetState extends ConsumerState<_StationGuideSheet>
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RailFoodOfferCard extends StatelessWidget {
+  const _RailFoodOfferCard({required this.offer, required this.onAdd});
+
+  final PartnerOffer offer;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final added = offer.status == PartnerOfferStatus.added;
+    return Container(
+      key: const Key('railfood-partner-offer'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBF2),
+        borderRadius: AppRadii.compactCard,
+        border: Border.all(color: const Color(0xFFFFDDA3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFEBC8),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.restaurant_rounded,
+                  color: Color(0xFFB86912),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Rekomendasi RailFood',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: const Color(0xFF9B5A13),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      offer.title,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: AppColors.navy),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                offer.priceLabel.split(' ·').first,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: AppColors.navy),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            offer.description,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 5),
+          Text(
+            '${offer.fulfillmentLabel} · data contoh',
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: const Color(0xFF7A6C58)),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              key: const Key('add-railfood-offer'),
+              onPressed: added ? null : onAdd,
+              icon: Icon(
+                added ? Icons.check_circle_rounded : Icons.add_rounded,
+              ),
+              label: Text(
+                added ? 'Ditambahkan ke perjalanan' : 'Tambahkan ke perjalanan',
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Simulasi partner offer · tanpa pemesanan atau pembayaran nyata.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppColors.gray,
+              fontSize: 11,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1311,7 +1375,7 @@ class _StationGuideHero extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/live_journey/java_map_base.png',
+            'assets/images/live_journey/java_map_base.webp',
             fit: BoxFit.cover,
           ),
           const DecoratedBox(
@@ -1343,7 +1407,7 @@ class _StationGuideHero extends StatelessWidget {
             right: 12,
             child: IconButton(
               onPressed: () => Navigator.of(context).pop(),
-              tooltip: 'Close station guide',
+              tooltip: 'Tutup panduan stasiun',
               icon: const Icon(Icons.close_rounded, color: AppColors.white),
             ),
           ),

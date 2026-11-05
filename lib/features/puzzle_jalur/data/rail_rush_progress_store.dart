@@ -8,7 +8,8 @@ class RailRushProgressStore {
   RailRushProgressStore({SharedPreferencesAsync? preferences})
     : _preferences = preferences;
 
-  static const key = 'railRush.v1';
+  static const key = 'railRush.v2';
+  static const legacyKey = 'railRush.v1';
   SharedPreferencesAsync? _preferences;
 
   SharedPreferencesAsync get _instance =>
@@ -16,7 +17,9 @@ class RailRushProgressStore {
 
   Future<RailRushProgress> load() async {
     try {
-      final encoded = await _instance.getString(key);
+      final encoded =
+          await _instance.getString(key) ??
+          await _instance.getString(legacyKey);
       if (encoded == null) return const RailRushProgress();
       return RailRushProgress.fromJson(jsonDecode(encoded));
     } catch (_) {
@@ -33,6 +36,7 @@ class RailRushProgressStore {
   Future<void> clear() async {
     try {
       await _instance.remove(key);
+      await _instance.remove(legacyKey);
     } catch (_) {}
   }
 }

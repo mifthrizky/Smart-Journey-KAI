@@ -28,10 +28,10 @@ void main() {
           ),
         );
 
-        router.go(AppRoutes.jelajahPath);
+        router.go(AppRoutes.jelajahExploreLocation);
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-          find.text('Yogyakarta Stage'),
+          find.text('Game Perjalanan'),
           500,
           scrollable: find.byType(Scrollable).first,
         );

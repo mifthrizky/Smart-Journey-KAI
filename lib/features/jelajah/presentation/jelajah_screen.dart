@@ -11,24 +11,30 @@ import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/mock/mock_achievements.dart';
 import '../../../data/models/achievement.dart';
+import '../../../data/models/daily_engagement.dart';
+import '../../../data/models/engagement.dart';
+import '../../../data/models/loyalty_wallet.dart';
+import '../../train_runner/domain/rail_adventure_catalog.dart';
 import '../../../shared/state/demo_state.dart';
 import '../../../shared/widgets/section_title_row.dart';
 
 const _badgeAssets = <String, String>{
-  'first-tracks': 'assets/images/jelajah/badges/first_tracks.png',
-  'java-pathfinder': 'assets/images/jelajah/badges/java_pathfinder.png',
-  'island-voyager': 'assets/images/jelajah/badges/island_voyager.png',
-  'nusantara-master': 'assets/images/jelajah/badges/nusantara_master.png',
+  'first-tracks': 'assets/images/jelajah/badges/first_tracks.webp',
+  'java-pathfinder': 'assets/images/jelajah/badges/java_pathfinder.webp',
+  'island-voyager': 'assets/images/jelajah/badges/island_voyager.webp',
+  'nusantara-master': 'assets/images/jelajah/badges/nusantara_master.webp',
 };
 
 const _exploreAssets = <String, String>{
-  'West Java Explorer': 'assets/images/jelajah/explore/west_java.png',
-  'Mudik Journey': 'assets/images/jelajah/explore/mudik_journey.png',
-  'Hidden': 'assets/images/jelajah/explore/hidden.png',
+  'West Java Explorer': 'assets/images/jelajah/explore/west_java.webp',
+  'Mudik Journey': 'assets/images/jelajah/explore/mudik_journey.webp',
+  'Hidden': 'assets/images/jelajah/explore/hidden.webp',
 };
 
 class JelajahScreen extends ConsumerWidget {
-  const JelajahScreen({super.key});
+  const JelajahScreen({this.section = JelajahSection.today, super.key});
+
+  final JelajahSection section;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,13 +55,18 @@ class JelajahScreen extends ConsumerWidget {
               AppSpacing.pageHorizontal,
               16,
               AppSpacing.pageHorizontal,
-              AppSpacing.xl,
+              88,
             ),
             sliver: SliverList.list(
               children: [
-                _CategoryTabs(
-                  selected: state.jelajahCategory,
-                  onSelected: controller.selectJelajahCategory,
+                _JelajahSectionTabs(
+                  selected: section,
+                  onSelected: (value) => context.go(switch (value) {
+                    JelajahSection.today => AppRoutes.jelajahTodayLocation,
+                    JelajahSection.explore => AppRoutes.jelajahExploreLocation,
+                    JelajahSection.collection =>
+                      AppRoutes.jelajahCollectionLocation,
+                  }),
                 ),
                 const SizedBox(height: 16),
                 AnimatedSwitcher(
@@ -73,15 +84,21 @@ class JelajahScreen extends ConsumerWidget {
                       child: child,
                     ),
                   ),
-                  child: state.jelajahCategory == JelajahCategory.distance
-                      ? _DistanceContent(
-                          key: const ValueKey('distance'),
-                          state: state,
-                        )
-                      : _CategoryContent(
-                          key: ValueKey(state.jelajahCategory),
-                          category: state.jelajahCategory,
-                        ),
+                  child: switch (section) {
+                    JelajahSection.today => _TodayContent(
+                      key: const ValueKey('today'),
+                      state: state,
+                    ),
+                    JelajahSection.explore => _ExploreContent(
+                      key: const ValueKey('explore'),
+                      state: state,
+                      onCategorySelected: controller.selectJelajahCategory,
+                    ),
+                    JelajahSection.collection => _CollectionContent(
+                      key: const ValueKey('collection'),
+                      state: state,
+                    ),
+                  },
                 ),
               ],
             ),
@@ -92,16 +109,1059 @@ class JelajahScreen extends ConsumerWidget {
   }
 }
 
-class _DistanceContent extends StatelessWidget {
-  const _DistanceContent({super.key, required this.state});
+class _JelajahSectionTabs extends StatelessWidget {
+  const _JelajahSectionTabs({required this.selected, required this.onSelected});
+
+  final JelajahSection selected;
+  final ValueChanged<JelajahSection> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    const labels = {
+      JelajahSection.today: 'Hari Ini',
+      JelajahSection.explore: 'Eksplorasi',
+      JelajahSection.collection: 'Koleksi',
+    };
+    return Container(
+      key: const Key('jelajah-section-tabs'),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F3F8),
+        borderRadius: AppRadii.chip,
+        border: Border.all(color: const Color(0xFFE3E8F2)),
+      ),
+      child: Row(
+        children: JelajahSection.values.map((section) {
+          final active = selected == section;
+          return Expanded(
+            child: Semantics(
+              selected: active,
+              button: true,
+              child: InkWell(
+                key: Key('jelajah-section-${section.name}'),
+                onTap: () => onSelected(section),
+                borderRadius: AppRadii.chip,
+                child: AnimatedContainer(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 220),
+                  constraints: const BoxConstraints(minHeight: 44),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: active ? AppColors.kaiBlue : Colors.transparent,
+                    borderRadius: AppRadii.chip,
+                    boxShadow: active
+                        ? const [
+                            BoxShadow(
+                              color: Color(0x26345DE8),
+                              blurRadius: 10,
+                              offset: Offset(0, 3),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Text(
+                    labels[section]!,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: active ? AppColors.white : const Color(0xFF66738C),
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
+class _ExploreContent extends StatelessWidget {
+  const _ExploreContent({
+    super.key,
+    required this.state,
+    required this.onCategorySelected,
+  });
+
+  final DemoState state;
+  final ValueChanged<JelajahCategory> onCategorySelected;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      _CategoryTabs(
+        selected: state.jelajahCategory,
+        onSelected: onCategorySelected,
+      ),
+      const SizedBox(height: 16),
+      AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 240),
+        child: state.jelajahCategory == JelajahCategory.distance
+            ? _DistanceContent(key: const ValueKey('distance'), state: state)
+            : _CategoryContent(
+                key: ValueKey(state.jelajahCategory),
+                category: state.jelajahCategory,
+              ),
+      ),
+    ],
+  );
+}
+
+class _TodayContent extends ConsumerStatefulWidget {
+  const _TodayContent({super.key, required this.state});
+
+  final DemoState state;
+
+  @override
+  ConsumerState<_TodayContent> createState() => _TodayContentState();
+}
+
+class _TodayContentState extends ConsumerState<_TodayContent> {
+  var _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(demoControllerProvider.notifier)
+          .initializeDailyEngagement(DateTime.now());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final daily = state.dailyEngagement;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _DailyPassportCard(
+          daily: daily,
+          points: state.railPoints,
+          onClaim: _claimCheckIn,
+        ),
+        const SizedBox(height: 22),
+        SectionTitleRow(
+          title: 'Misi hari ini',
+          trailingLabel: daily.allMissionsComplete ? 'Hari lengkap' : null,
+        ),
+        const SizedBox(height: 10),
+        _DailyMissionPanel(state: state, onOpen: _openMission),
+        const SizedBox(height: 22),
+        const SectionTitleRow(title: 'Lanjutkan perjalanan'),
+        const SizedBox(height: 10),
+        _TodayJourneyCard(state: state),
+      ],
+    );
+  }
+
+  void _claimCheckIn() {
+    final result = ref
+        .read(demoControllerProvider.notifier)
+        .claimDailyCheckIn(DateTime.now());
+    final message = result.alreadyCheckedIn
+        ? 'Stempel hari ini sudah diklaim.'
+        : result.rewardPoints > 0
+        ? 'Check-in berhasil · +${result.rewardPoints} Poin Rail'
+        : 'Check-in berhasil. Sampai jumpa besok!';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _openMission(DailyMissionAction action) {
+    final controller = ref.read(demoControllerProvider.notifier);
+    switch (action) {
+      case DailyMissionAction.openTicket:
+        context.push(AppRoutes.ticketsPath);
+      case DailyMissionAction.askLoko:
+        controller.recordLokoOpened(AssistantEntryContext.jelajah);
+        context.push(
+          AppRoutes.assistantLocation(AssistantEntryContext.jelajah.name),
+        );
+      case DailyMissionAction.openStationGuide:
+        context.push(AppRoutes.liveJourneyPath);
+      case DailyMissionAction.viewRewards:
+        controller.recordRewardViewed();
+        context.push(AppRoutes.rewardsPath);
+      case DailyMissionAction.saveNextJourney:
+        controller.saveNextJourneyIdea(bandungJourneyIdea.id);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Inspirasi Bandung sudah disimpan.')),
+          );
+      case DailyMissionAction.playGame:
+        context.go(AppRoutes.jelajahExploreLocation);
+    }
+  }
+}
+
+class _DailyPassportCard extends StatelessWidget {
+  const _DailyPassportCard({
+    required this.daily,
+    required this.points,
+    required this.onClaim,
+  });
+
+  final DailyEngagementProgress daily;
+  final int points;
+  final VoidCallback onClaim;
+
+  @override
+  Widget build(BuildContext context) {
+    final checkedToday = daily.isCheckedInOn(DateTime.now());
+    final currentDay = daily.cycleDay == 0 ? 1 : daily.cycleDay;
+    return Container(
+      key: const Key('daily-passport-card'),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF3021A5), Color(0xFF6847DD)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x303E2BB8),
+            blurRadius: 22,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: const BoxDecoration(
+                  color: Color(0x1FFFFFFF),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Color(0xFFFFD76B),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Paspor Harian',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      daily.streak == 0
+                          ? 'Mulai rangkaian perjalananmu'
+                          : '${daily.streak} hari berturut-turut',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: const Color(0xFFDCD7FF),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0x1FFFFFFF),
+                  borderRadius: AppRadii.chip,
+                ),
+                child: Text(
+                  '$points poin',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(7, (index) {
+              final day = index + 1;
+              final stamped = daily.streak > 0 && day <= daily.cycleDay;
+              final reward = day == 3
+                  ? '+10'
+                  : day == 7
+                  ? '+25'
+                  : null;
+              return _PassportStamp(
+                day: day,
+                stamped: stamped,
+                current: day == currentDay,
+                reward: reward,
+              );
+            }),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: FilledButton.icon(
+              key: const Key('daily-check-in-button'),
+              onPressed: checkedToday ? null : onClaim,
+              style: FilledButton.styleFrom(
+                disabledBackgroundColor: const Color(0x24FFFFFF),
+                disabledForegroundColor: const Color(0xFFDDD9F7),
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF3927AD),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              icon: Icon(
+                checkedToday
+                    ? Icons.check_circle_rounded
+                    : Icons.fingerprint_rounded,
+              ),
+              label: Text(
+                checkedToday
+                    ? 'Sudah check-in hari ini'
+                    : 'Ambil stempel hari ini',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PassportStamp extends StatelessWidget {
+  const _PassportStamp({
+    required this.day,
+    required this.stamped,
+    required this.current,
+    this.reward,
+  });
+
+  final int day;
+  final bool stamped;
+  final bool current;
+  final String? reward;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: stamped
+              ? const Color(0xFFFFD263)
+              : current
+              ? const Color(0x30FFFFFF)
+              : const Color(0x18FFFFFF),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: current ? Colors.white : const Color(0x33FFFFFF),
+            width: current ? 2 : 1,
+          ),
+        ),
+        child: Icon(
+          stamped ? Icons.train_rounded : Icons.circle_outlined,
+          size: stamped ? 20 : 13,
+          color: stamped ? const Color(0xFF4A2E91) : const Color(0xFFCAC3F4),
+        ),
+      ),
+      const SizedBox(height: 5),
+      Text(
+        reward ?? 'H$day',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: reward == null
+              ? const Color(0xFFD8D2F7)
+              : const Color(0xFFFFD970),
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ],
+  );
+}
+
+class _DailyMissionPanel extends StatelessWidget {
+  const _DailyMissionPanel({required this.state, required this.onOpen});
+
+  final DemoState state;
+  final ValueChanged<DailyMissionAction> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final daily = state.dailyEngagement;
+    final missions = daily.assignedMissionActions;
+    if (missions.isEmpty) {
+      return const _DailyMissionSkeleton();
+    }
+    return Container(
+      key: const Key('daily-mission-panel'),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FD),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE0E5F0)),
+      ),
+      child: Column(
+        children: [
+          for (var index = 0; index < missions.length; index++) ...[
+            _MissionRow(
+              action: missions[index],
+              completed: daily.completedMissionActions.contains(
+                missions[index],
+              ),
+              onTap: () => onOpen(missions[index]),
+            ),
+            if (index != missions.length - 1)
+              const Divider(height: 1, indent: 62, color: Color(0xFFE1E6F0)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DailyMissionSkeleton extends StatefulWidget {
+  const _DailyMissionSkeleton();
+
+  @override
+  State<_DailyMissionSkeleton> createState() => _DailyMissionSkeletonState();
+}
+
+class _DailyMissionSkeletonState extends State<_DailyMissionSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  bool _reducedMotion = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reducedMotion = MediaQuery.disableAnimationsOf(context);
+    if (_reducedMotion) {
+      _controller
+        ..stop()
+        ..value = .35;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('daily-mission-skeleton'),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FD),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE0E5F0)),
+      ),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final position = _reducedMotion ? .35 : _controller.value;
+          return Column(
+            children: [
+              for (var index = 0; index < 3; index++) ...[
+                _MissionSkeletonRow(position: position),
+                if (index != 2)
+                  const Divider(
+                    height: 1,
+                    indent: 62,
+                    color: Color(0xFFE1E6F0),
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MissionSkeletonRow extends StatelessWidget {
+  const _MissionSkeletonRow({required this.position});
+
+  final double position;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 64,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          children: [
+            _ShimmerBlock(
+              position: position,
+              width: 34,
+              height: 34,
+              radius: 12,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _ShimmerBlock(
+                    position: position,
+                    width: 154,
+                    height: 11,
+                    radius: 6,
+                  ),
+                  const SizedBox(height: 7),
+                  _ShimmerBlock(
+                    position: position,
+                    width: 98,
+                    height: 8,
+                    radius: 5,
+                  ),
+                ],
+              ),
+            ),
+            _ShimmerBlock(
+              position: position,
+              width: 44,
+              height: 20,
+              radius: 10,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShimmerBlock extends StatelessWidget {
+  const _ShimmerBlock({
+    required this.position,
+    required this.width,
+    required this.height,
+    required this.radius,
+  });
+
+  final double position;
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final center = -1.4 + position * 2.8;
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        gradient: LinearGradient(
+          begin: Alignment(center - 1, 0),
+          end: Alignment(center + 1, 0),
+          colors: const [
+            Color(0xFFE4E8F1),
+            Color(0xFFF5F7FC),
+            Color(0xFFE4E8F1),
+          ],
+          stops: const [.2, .5, .8],
+        ),
+      ),
+    );
+  }
+}
+
+class _MissionRow extends StatelessWidget {
+  const _MissionRow({
+    required this.action,
+    required this.completed,
+    required this.onTap,
+  });
+
+  final DailyMissionAction action;
+  final bool completed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, subtitle, icon) = switch (action) {
+      DailyMissionAction.openTicket => (
+        'Buka Tiket Saya',
+        'Lihat detail perjalanan hari ini',
+        Icons.confirmation_number_outlined,
+      ),
+      DailyMissionAction.askLoko => (
+        'Tanya Loko',
+        'Dapatkan bantuan sesuai perjalananmu',
+        Icons.chat_bubble_outline_rounded,
+      ),
+      DailyMissionAction.openStationGuide => (
+        'Buka Station Guide',
+        'Kenali stasiun pemberhentian berikutnya',
+        Icons.map_outlined,
+      ),
+      DailyMissionAction.viewRewards => (
+        'Lihat Rewards Wallet',
+        'Periksa benefit yang sudah terbuka',
+        Icons.wallet_giftcard_outlined,
+      ),
+      DailyMissionAction.saveNextJourney => (
+        'Simpan inspirasi Bandung',
+        'Siapkan cerita perjalanan berikutnya',
+        Icons.bookmark_add_outlined,
+      ),
+      DailyMissionAction.playGame => (
+        'Mainkan satu game',
+        'Rail Adventure atau Rail Rush',
+        Icons.sports_esports_outlined,
+      ),
+    };
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: Key('daily-mission-${action.name}'),
+        onTap: completed ? null : onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: completed
+                        ? const Color(0xFFE4F6EC)
+                        : const Color(0xFFE9EEFF),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    completed ? Icons.check_rounded : icon,
+                    size: 20,
+                    color: completed ? AppColors.success : AppColors.kaiBlue,
+                  ),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: AppColors.navy,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        completed ? 'Selesai' : subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: completed
+                              ? AppColors.success
+                              : const Color(0xFF6F7D98),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!completed)
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: Color(0xFF8793AA),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TodayJourneyCard extends StatelessWidget {
+  const _TodayJourneyCard({required this.state});
+
+  final DemoState state;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: const Color(0xFFF1F4FC),
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: const BoxDecoration(
+            color: AppColors.kaiBlue,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            state.isJourneyComplete
+                ? Icons.emoji_events_rounded
+                : Icons.train_rounded,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                state.isJourneyComplete
+                    ? 'Cerita Yogyakarta selesai'
+                    : 'Menuju Yogyakarta',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: AppColors.navy,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                state.isJourneyComplete
+                    ? '${state.distanceKm} KM terkumpul · lihat koleksi baru'
+                    : 'Taksaka 84 · perjalanan aktif',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: const Color(0xFF697792)),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: state.isJourneyComplete ? 'Buka koleksi' : 'Buka perjalanan',
+          onPressed: () => context.go(
+            state.isJourneyComplete
+                ? AppRoutes.jelajahCollectionLocation
+                : AppRoutes.liveJourneyPath,
+          ),
+          icon: const Icon(Icons.arrow_forward_rounded),
+        ),
+      ],
+    ),
+  );
+}
+
+class _CollectionContent extends ConsumerWidget {
+  const _CollectionContent({super.key, required this.state});
+
+  final DemoState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final available = state.loyaltyWallet
+        .rewardsWithStatus(RewardStatus.available)
+        .length;
+    final used = state.loyaltyWallet
+        .rewardsWithStatus(RewardStatus.redeemed)
+        .length;
+    final earnedBadges = state.isJourneyComplete ? 2 : 1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          key: const Key('collection-summary-card'),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF182D74), Color(0xFF4F39C6)],
+            ),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Koleksi Rina',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  _CollectionMetric(
+                    label: 'Poin Rail',
+                    value: '${state.railPoints}',
+                  ),
+                  _CollectionMetric(
+                    label: 'KM Jelajah',
+                    value: '${state.distanceKm}',
+                  ),
+                  _CollectionMetric(label: 'Badge', value: '$earnedBadges/4'),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 22),
+        SectionTitleRow(
+          title: 'Badge perjalanan',
+          trailingLabel: '$earnedBadges dari 4',
+        ),
+        const SizedBox(height: 10),
+        _CollectionBadgeRail(state: state),
+        const SizedBox(height: 22),
+        const SectionTitleRow(title: 'Reward & benefit'),
+        const SizedBox(height: 10),
+        _CollectionListCard(
+          icon: Icons.wallet_giftcard_rounded,
+          title: '$available reward tersedia',
+          subtitle: '$used sudah digunakan · ${state.railPoints} Poin Rail',
+          actionLabel: 'Buka wallet',
+          onTap: () {
+            ref.read(demoControllerProvider.notifier).recordRewardViewed();
+            context.push(AppRoutes.rewardsPath);
+          },
+        ),
+        const SizedBox(height: 10),
+        _CollectionListCard(
+          icon: Icons.approval_rounded,
+          title: '${state.railRushStationStampIds.length}/5 stempel Rail Rush',
+          subtitle: state.railRushBadgeUnlocked
+              ? 'Rail Pathfinder sudah terbuka'
+              : 'Selesaikan campaign untuk membuka badge',
+          actionLabel: 'Lihat game',
+          onTap: () => context.push(AppRoutes.puzzleJalurPath),
+        ),
+      ],
+    );
+  }
+}
+
+class _CollectionMetric extends StatelessWidget {
+  const _CollectionMetric({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: const Color(0xFFD5DDF8)),
+        ),
+      ],
+    ),
+  );
+}
+
+class _CollectionBadgeRail extends StatelessWidget {
+  const _CollectionBadgeRail({required this.state});
 
   final DemoState state;
 
   @override
   Widget build(BuildContext context) {
+    final badges = <(String, String, bool)>[
+      ('First Tracks', _badgeAssets['first-tracks']!, true),
+      (
+        'Java Pathfinder',
+        _badgeAssets['java-pathfinder']!,
+        state.isJourneyComplete,
+      ),
+      ('Island Voyager', _badgeAssets['island-voyager']!, false),
+      ('Nusantara Master', _badgeAssets['nusantara-master']!, false),
+    ];
+    return SizedBox(
+      height: 132,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: badges.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final badge = badges[index];
+          return Container(
+            width: 112,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF7F8FC),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE1E6F0)),
+            ),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Opacity(
+                    opacity: badge.$3 ? 1 : .38,
+                    child: Image.asset(badge.$2, fit: BoxFit.contain),
+                  ),
+                ),
+                Text(
+                  badge.$1,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: AppColors.navy,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CollectionListCard extends StatelessWidget {
+  const _CollectionListCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.actionLabel,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String actionLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFFF7F8FC),
+    borderRadius: BorderRadius.circular(18),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: const BoxDecoration(
+                color: Color(0xFFE8EDFF),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: AppColors.kaiBlue),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: AppColors.navy,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF6C7891),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              actionLabel,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: AppColors.kaiBlue,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _DistanceContent extends ConsumerWidget {
+  const _DistanceContent({super.key, required this.state});
+
+  final DemoState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(demoControllerProvider.notifier);
     return Column(
       children: [
         _SoftReveal(delay: 0, child: _ExplorerHero(state: state)),
+        if (state.isJourneyComplete) ...[
+          const SizedBox(height: AppSpacing.md),
+          _SoftReveal(
+            delay: 40,
+            child: _JelajahPostJourneyCard(
+              inspirationSaved: state.isJourneyIdeaSaved(bandungJourneyIdea.id),
+              onRewards: () => context.push(AppRoutes.rewardsPath),
+              onSave: () =>
+                  controller.saveNextJourneyIdea(bandungJourneyIdea.id),
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        _SoftReveal(
+          delay: 60,
+          child: _GameJourneyHub(
+            state: state,
+            onRailAdventure: () => context.push(AppRoutes.trainRunnerPath),
+            onRailRush: () => context.push(AppRoutes.puzzleJalurPath),
+            onActivateJourney: () => context.push(AppRoutes.liveJourneyPath),
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         SectionTitleRow(
           title: 'Explore More',
@@ -110,7 +1170,7 @@ class _DistanceContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         _SoftReveal(
-          delay: 60,
+          delay: 100,
           child: _ExploreRail(
             onOpen: (title) => _showExploreCard(context, title),
           ),
@@ -123,18 +1183,89 @@ class _DistanceContent extends StatelessWidget {
               : '1 of 4 earned',
         ),
         const SizedBox(height: AppSpacing.sm),
-        _SoftReveal(delay: 100, child: _MilestonePanel(state: state)),
-        const SizedBox(height: AppSpacing.lg),
-        _SoftReveal(
-          delay: 140,
-          child: _YogyakartaStage(
-            available: state.areGamesAvailable,
-            onTap: () => _showStage(context, state),
-          ),
-        ),
+        _SoftReveal(delay: 140, child: _MilestonePanel(state: state)),
       ],
     );
   }
+}
+
+class _JelajahPostJourneyCard extends StatelessWidget {
+  const _JelajahPostJourneyCard({
+    required this.inspirationSaved,
+    required this.onRewards,
+    required this.onSave,
+  });
+
+  final bool inspirationSaved;
+  final VoidCallback onRewards;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('jelajah-post-journey-card'),
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        colors: [Color(0xFFEEF3FF), Color(0xFFF8F3FF)],
+      ),
+      borderRadius: AppRadii.card,
+      border: Border.all(color: const Color(0xFFDDE3F7)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.check_circle_rounded, color: AppColors.success),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Cerita Yogyakarta selesai',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: AppColors.navy,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const Chip(label: Text('942 KM')),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Achievement dan voucher sudah tersedia. Berikutnya: ${bandungJourneyIdea.title.toLowerCase()}.',
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF65728E)),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: onRewards,
+                child: const Text('Buka wallet'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: FilledButton.icon(
+                key: const Key('jelajah-save-bandung'),
+                onPressed: inspirationSaved ? null : onSave,
+                icon: Icon(
+                  inspirationSaved
+                      ? Icons.bookmark_added_rounded
+                      : Icons.bookmark_add_outlined,
+                  size: 18,
+                ),
+                label: Text(inspirationSaved ? 'Tersimpan' : 'Simpan Bandung'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 class _SoftReveal extends StatelessWidget {
@@ -179,7 +1310,7 @@ class _JelajahHeader extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/home/home_header_scene.png',
+            'assets/images/home/home_header_scene.webp',
             fit: BoxFit.cover,
             alignment: const Alignment(.42, .35),
             excludeFromSemantics: true,
@@ -247,7 +1378,7 @@ class _JelajahHeader extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'About Jelajah Nusantara',
+                    tooltip: 'Tentang Jelajah Nusantara',
                     onPressed: onMore,
                     icon: const Icon(
                       Icons.more_horiz_rounded,
@@ -273,13 +1404,15 @@ class _CategoryTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0F3F8),
-        borderRadius: AppRadii.chip,
-        border: Border.all(color: const Color(0xFFE3E8F2)),
-      ),
+    const icons = {
+      JelajahCategory.distance: Icons.route_rounded,
+      JelajahCategory.cities: Icons.location_city_rounded,
+      JelajahCategory.events: Icons.event_rounded,
+      JelajahCategory.hidden: Icons.lock_open_rounded,
+    };
+    return SingleChildScrollView(
+      key: const Key('explore-category-nav'),
+      scrollDirection: Axis.horizontal,
       child: Row(
         children: JelajahCategory.values.map((category) {
           final active = category == selected;
@@ -289,49 +1422,30 @@ class _CategoryTabs extends StatelessWidget {
             JelajahCategory.events => 'Events',
             JelajahCategory.hidden => 'Hidden',
           };
-          return Expanded(
-            child: Semantics(
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              key: Key('explore-category-${category.name}'),
               selected: active,
-              button: true,
-              child: InkWell(
-                onTap: () => onSelected(category),
-                borderRadius: AppRadii.chip,
-                child: AnimatedContainer(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 220),
-                  constraints: const BoxConstraints(minHeight: 45),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    gradient: active
-                        ? const LinearGradient(
-                            colors: [Color(0xFF3268F4), Color(0xFF5143E2)],
-                          )
-                        : null,
-                    borderRadius: AppRadii.chip,
-                    boxShadow: active
-                        ? const [
-                            BoxShadow(
-                              color: Color(0x33365EEA),
-                              blurRadius: 12,
-                              offset: Offset(0, 4),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: active
-                            ? AppColors.white
-                            : const Color(0xFF74819E),
-                      ),
-                    ),
-                  ),
-                ),
+              onSelected: (_) => onSelected(category),
+              showCheckmark: false,
+              avatar: Icon(
+                icons[category],
+                size: 17,
+                color: active ? AppColors.white : const Color(0xFF74819E),
               ),
+              label: Text(label),
+              labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: active ? AppColors.white : const Color(0xFF596884),
+                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+              ),
+              backgroundColor: const Color(0xFFF3F5FA),
+              selectedColor: AppColors.kaiBlue,
+              side: BorderSide(
+                color: active ? AppColors.kaiBlue : const Color(0xFFE1E6F0),
+              ),
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             ),
           );
         }).toList(),
@@ -509,7 +1623,7 @@ class _ProgressMedallion extends StatelessWidget {
     final size = compact ? 110.0 : 126.0;
     final reduced = MediaQuery.disableAnimationsOf(context);
     return Semantics(
-      label: '${(progress * 100).round()} percent toward next milestone',
+      label: '${(progress * 100).round()} persen menuju milestone berikutnya',
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: progress),
         duration: reduced ? Duration.zero : const Duration(milliseconds: 850),
@@ -968,113 +2082,507 @@ class _MilestoneStatus extends StatelessWidget {
   }
 }
 
-class _YogyakartaStage extends StatelessWidget {
-  const _YogyakartaStage({required this.available, required this.onTap});
+class _GameJourneyHub extends StatelessWidget {
+  const _GameJourneyHub({
+    required this.state,
+    required this.onRailAdventure,
+    required this.onRailRush,
+    required this.onActivateJourney,
+  });
 
-  final bool available;
-  final VoidCallback onTap;
+  final DemoState state;
+  final VoidCallback onRailAdventure;
+  final VoidCallback onRailRush;
+  final VoidCallback onActivateJourney;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadii.card,
-        child: Ink(
-          height: 128,
-          decoration: BoxDecoration(
-            color: const Color(0xFF31217B),
-            borderRadius: AppRadii.card,
-            boxShadow: AppShadows.softCard,
-          ),
-          child: ClipRRect(
-            borderRadius: AppRadii.card,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Transform.flip(
-                  flipX: true,
-                  child: Image.asset(
-                    'assets/images/home/jelajah_promo_train.png',
-                    fit: BoxFit.cover,
-                    alignment: Alignment.center,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color(0x00111A56),
-                        Color(0xC928176F),
-                        Color(0xF4392185),
-                      ],
-                      stops: [0, .5, 1],
+    final score = state.trainRunnerBestScore;
+    final theme = railAdventureThemeForScore(score);
+    final skin = railAdventureSkinById(state.selectedRailAdventureSkinId);
+    final stars = state.railRushBestStars.values.fold<int>(
+      0,
+      (sum, value) => sum + value,
+    );
+    final nextLevel = state.railRushHighestUnlockedLevel.clamp(1, 5);
+    const cities = ['Jakarta', 'Cirebon', 'Tegal', 'Purwokerto', 'Yogyakarta'];
+    final adventureTarget = switch (theme) {
+      RailAdventureTheme.jakarta => '${4000 - score} lagi menuju Cirebon',
+      RailAdventureTheme.cirebon => '${8000 - score} lagi menuju Yogyakarta',
+      RailAdventureTheme.yogyakarta => 'Yogyakarta terbuka · kejar rekor baru',
+    };
+
+    return Column(
+      key: const Key('game-journey-hub'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Game Perjalanan',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: AppColors.navy,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
+                  const SizedBox(height: 2),
+                  Text(
+                    state.areGamesAvailable
+                        ? 'Main sambil perjalanan, lanjutkan progres kapan saja'
+                        : 'Aktifkan perjalanan untuk membuka dua tantangan',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF71809C),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _HubStatus(
+              label: state.areGamesAvailable ? 'TERBUKA' : 'TERKUNCI',
+              active: state.areGamesAvailable,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _AdventureHubCard(
+          enabled: state.areGamesAvailable,
+          backgroundAsset: 'assets/images/${theme.farAsset}',
+          skinAsset: skin.assetPath,
+          city: theme.city,
+          bestScore: score,
+          coins: state.railAdventureCoins,
+          target: adventureTarget,
+          onTap: onRailAdventure,
+        ),
+        const SizedBox(height: 10),
+        _RailRushHubCard(
+          enabled: state.areGamesAvailable,
+          stars: stars,
+          completed: state.railRushStationStampIds.length,
+          nextLevel: nextLevel,
+          nextCity: cities[nextLevel - 1],
+          dailyStreak: state.railRushDailyStreak,
+          badgeUnlocked: state.railRushBadgeUnlocked,
+          onTap: onRailRush,
+        ),
+        if (!state.areGamesAvailable) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const Key('game-hub-activate-journey'),
+              onPressed: onActivateJourney,
+              icon: const Icon(Icons.train_rounded),
+              label: const Text('Aktifkan perjalanan'),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _HubStatus extends StatelessWidget {
+  const _HubStatus({required this.label, required this.active});
+
+  final String label;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+    decoration: BoxDecoration(
+      color: active ? const Color(0xFFE6F7EF) : const Color(0xFFF0F2F7),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      label,
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: active ? const Color(0xFF178154) : const Color(0xFF78849A),
+        fontWeight: FontWeight.w800,
+        letterSpacing: .5,
+      ),
+    ),
+  );
+}
+
+class _AdventureHubCard extends StatelessWidget {
+  const _AdventureHubCard({
+    required this.enabled,
+    required this.backgroundAsset,
+    required this.skinAsset,
+    required this.city,
+    required this.bestScore,
+    required this.coins,
+    required this.target,
+    required this.onTap,
+  });
+
+  final bool enabled;
+  final String backgroundAsset;
+  final String skinAsset;
+  final String city;
+  final int bestScore;
+  final int coins;
+  final String target;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    key: const Key('game-hub-rail-adventure'),
+    color: const Color(0xFF102C51),
+    borderRadius: BorderRadius.circular(24),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: enabled ? onTap : null,
+      child: SizedBox(
+        height: 194,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              backgroundAsset,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              excludeFromSemantics: true,
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xF013294A),
+                    Color(0x8C143861),
+                    Color(0x22143861),
+                  ],
+                  stops: [0, .58, 1],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(122, 14, 12, 14),
-                  child: Row(
+              ),
+            ),
+            Positioned(
+              right: -14,
+              bottom: -5,
+              width: 150,
+              height: 135,
+              child: Opacity(
+                opacity: enabled ? 1 : .4,
+                child: Image.asset(skinAsset, fit: BoxFit.contain),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(17, 16, 128, 15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
                       Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'Yogyakarta Stage',
-                                maxLines: 1,
-                                style: Theme.of(context).textTheme.titleLarge
-                                    ?.copyWith(
-                                      color: AppColors.white,
-                                      fontSize: 18,
-                                    ),
+                        child: Text(
+                          'Rail Adventure',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: AppColors.white,
+                                fontWeight: FontWeight.w800,
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              available
-                                  ? 'Play two mini-games during your journey'
-                                  : 'Start a journey to play',
-                              maxLines: 2,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: const Color(0xFFE9E3FF),
-                                    height: 1.25,
-                                  ),
-                            ),
-                          ],
                         ),
                       ),
+                      const SizedBox(width: 6),
                       Container(
-                        width: 42,
-                        height: 42,
-                        decoration: const BoxDecoration(
-                          color: Color(0x33FFFFFF),
-                          shape: BoxShape.circle,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 3,
                         ),
-                        child: Icon(
-                          available
-                              ? Icons.play_arrow_rounded
-                              : Icons.lock_rounded,
-                          color: AppColors.white,
+                        decoration: BoxDecoration(
+                          color: const Color(0x2FFFFFFF),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          city,
+                          style: const TextStyle(
+                            color: Color(0xFFCFE6FF),
+                            fontSize: 8,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 7),
+                  Text(
+                    'Lintasi kota,\nkumpulkan coin',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w800,
+                      height: 1.08,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    target,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFBBD6F4),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Row(
+                    children: [
+                      _HubMetric(
+                        icon: Icons.emoji_events_outlined,
+                        value: '$bestScore',
+                      ),
+                      const SizedBox(width: 8),
+                      _HubMetric(
+                        icon: Icons.monetization_on_rounded,
+                        value: '$coins coin',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (!enabled) const _HubLockedOverlay(),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _RailRushHubCard extends StatelessWidget {
+  const _RailRushHubCard({
+    required this.enabled,
+    required this.stars,
+    required this.completed,
+    required this.nextLevel,
+    required this.nextCity,
+    required this.dailyStreak,
+    required this.badgeUnlocked,
+    required this.onTap,
+  });
+
+  final bool enabled;
+  final int stars;
+  final int completed;
+  final int nextLevel;
+  final String nextCity;
+  final int dailyStreak;
+  final bool badgeUnlocked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    key: const Key('game-hub-rail-rush'),
+    color: const Color(0xFFF4F1FF),
+    borderRadius: BorderRadius.circular(20),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: enabled ? onTap : null,
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 14, 15, 13),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF3A278F),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.route_rounded,
+                        color: AppColors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Rail Rush',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  color: AppColors.navy,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          Text(
+                            badgeUnlocked
+                                ? 'Rail Pathfinder terbuka'
+                                : 'Level $nextLevel · $nextCity berikutnya',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: const Color(0xFF6F7691)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: AppColors.kaiBlue,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 13),
+                _CheckpointRail(completed: completed),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    _HubMetric(
+                      icon: Icons.star_rounded,
+                      value: '$stars/15 stars',
+                      dark: true,
+                    ),
+                    const SizedBox(width: 8),
+                    _HubMetric(
+                      icon: Icons.local_fire_department_rounded,
+                      value: 'Daily $dailyStreak hari',
+                      dark: true,
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
+          if (!enabled) const Positioned.fill(child: _HubLockedOverlay()),
+        ],
+      ),
+    ),
+  );
+}
+
+class _CheckpointRail extends StatelessWidget {
+  const _CheckpointRail({required this.completed});
+
+  final int completed;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: List.generate(9, (index) {
+      if (index.isOdd) {
+        final reached = completed > index ~/ 2;
+        return Expanded(
+          child: Container(
+            height: 2,
+            color: reached ? AppColors.kaiBlue : const Color(0xFFD6D8E8),
+          ),
+        );
+      }
+      final checkpoint = index ~/ 2 + 1;
+      final reached = checkpoint <= completed;
+      final current = checkpoint == (completed + 1).clamp(1, 5);
+      return Container(
+        width: current ? 24 : 18,
+        height: current ? 24 : 18,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: reached
+              ? AppColors.kaiBlue
+              : current
+              ? AppColors.white
+              : const Color(0xFFE1E3EF),
+          border: current
+              ? Border.all(color: AppColors.kaiBlue, width: 2)
+              : null,
+        ),
+        child: Text(
+          '$checkpoint',
+          style: TextStyle(
+            color: reached ? AppColors.white : AppColors.navy,
+            fontSize: 8,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      );
+    }),
+  );
+}
+
+class _HubMetric extends StatelessWidget {
+  const _HubMetric({
+    required this.icon,
+    required this.value,
+    this.dark = false,
+  });
+
+  final IconData icon;
+  final String value;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    decoration: BoxDecoration(
+      color: dark ? AppColors.white : const Color(0x2AFFFFFF),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: 14,
+          color: dark ? AppColors.kaiBlue : const Color(0xFFFFD266),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          value,
+          style: TextStyle(
+            color: dark ? AppColors.navy : AppColors.white,
+            fontSize: 9,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _HubLockedOverlay extends StatelessWidget {
+  const _HubLockedOverlay();
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: const Color(0xA6F4F6FA),
+    child: Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.lock_rounded, size: 16, color: AppColors.navy),
+            SizedBox(width: 6),
+            Text(
+              'Perjalanan diperlukan',
+              style: TextStyle(
+                color: AppColors.navy,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _CategoryContent extends StatelessWidget {
@@ -1190,11 +2698,13 @@ class _CityTile extends StatelessWidget {
   }
 }
 
-class _EventsContent extends StatelessWidget {
+class _EventsContent extends ConsumerWidget {
   const _EventsContent();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(demoControllerProvider);
+    final progress = state.mudikJourneyProgress;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1211,7 +2721,9 @@ class _EventsContent extends StatelessWidget {
           title: 'Mudik Journey',
           body:
               'A festive homecoming trail through Java. Demo countdown is static.',
-          footer: '12 days remaining',
+          footer: state.mudikJourneyStarted
+              ? '$progress/3 objective selesai · 12 days remaining'
+              : 'Belum dimulai · 12 days remaining',
           onTap: () => _showExploreCard(context, 'Mudik Journey'),
         ),
       ],
@@ -1481,7 +2993,7 @@ void _showAbout(BuildContext context) => _showPremiumSheet(
         height: 126,
         width: double.infinity,
         child: Image.asset(
-          'assets/images/home/home_header_scene.png',
+          'assets/images/home/home_header_scene.webp',
           fit: BoxFit.cover,
         ),
       ),
@@ -1536,18 +3048,16 @@ void _showExploreOverview(BuildContext context) => _showPremiumSheet(
 );
 
 void _showExploreCard(BuildContext context, String title) {
+  if (title == 'Mudik Journey') {
+    _showMudikJourney(context);
+    return;
+  }
   final (chip, body, progress, progressLabel) = switch (title) {
     'West Java Explorer' => (
       'CITY COLLECTION',
       'Discover four connected cities across West Java. Jakarta, Bandung, and Cirebon are already part of your railway atlas.',
       .75,
       '3 of 4 cities',
-    ),
-    'Mudik Journey' => (
-      'LIMITED EDITION',
-      'A festive homecoming story available in this deterministic local demo. The countdown is illustrative, not live.',
-      .4,
-      '12 days remaining',
     ),
     _ => (
       'SECRET CLUE',
@@ -1568,6 +3078,107 @@ void _showExploreCard(BuildContext context, String title) {
       title: title,
       body: body,
       extra: _SheetProgress(value: progress, label: progressLabel),
+    ),
+  );
+}
+
+void _showMudikJourney(BuildContext context) {
+  _showPremiumSheet(
+    context,
+    child: Consumer(
+      builder: (context, ref, _) {
+        final state = ref.watch(demoControllerProvider);
+        final controller = ref.read(demoControllerProvider.notifier);
+        final progress = state.mudikJourneyProgress;
+        return _SheetColumn(
+          hero: SizedBox(
+            width: double.infinity,
+            height: 140,
+            child: Image.asset(
+              _exploreAssets['Mudik Journey']!,
+              fit: BoxFit.contain,
+            ),
+          ),
+          chip: state.mudikJourneyStarted
+              ? 'CHALLENGE AKTIF'
+              : 'LIMITED EDITION',
+          title: 'Mudik Journey',
+          body:
+              'Selesaikan tiga objective lintas perjalanan dan game. Countdown serta reward bersifat demo lokal.',
+          extra: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SheetProgress(
+                value: progress / 3,
+                label: '$progress / 3 objective selesai',
+              ),
+              const SizedBox(height: 12),
+              _ChallengeObjective(
+                label: 'Selesaikan satu perjalanan',
+                complete: state.isJourneyComplete,
+              ),
+              _ChallengeObjective(
+                label: 'Mainkan Rail Adventure',
+                complete: state.trainRunnerCompleted,
+              ),
+              _ChallengeObjective(
+                label: 'Selesaikan campaign Rail Rush',
+                complete: state.puzzleJalurCompleted,
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  key: const Key('start-mudik-journey'),
+                  onPressed: state.mudikJourneyStarted
+                      ? null
+                      : controller.startMudikJourney,
+                  icon: Icon(
+                    state.mudikJourneyStarted
+                        ? Icons.check_circle_rounded
+                        : Icons.play_arrow_rounded,
+                  ),
+                  label: Text(
+                    state.mudikJourneyStarted
+                        ? 'Challenge sedang berjalan'
+                        : 'Mulai challenge',
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Progress hanya untuk sesi demo dan tidak terkait event KAI aktual.',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.gray),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _ChallengeObjective extends StatelessWidget {
+  const _ChallengeObjective({required this.label, required this.complete});
+
+  final String label;
+  final bool complete;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 7),
+    child: Row(
+      children: [
+        Icon(
+          complete ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+          color: complete ? AppColors.success : const Color(0xFF97A1B5),
+          size: 20,
+        ),
+        const SizedBox(width: 9),
+        Expanded(child: Text(label)),
+      ],
     ),
   );
 }
@@ -1604,112 +3215,6 @@ void _showMilestone(
           ],
         ],
       ),
-    ),
-  );
-}
-
-void _showStage(BuildContext context, DemoState state) {
-  if (!state.areGamesAvailable) {
-    _showPremiumSheet(
-      context,
-      child: _SheetColumn(
-        hero: ClipRRect(
-          borderRadius: AppRadii.card,
-          child: SizedBox(
-            height: 150,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Transform.flip(
-                  flipX: true,
-                  child: Image.asset(
-                    'assets/images/home/jelajah_promo_train.png',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const ColoredBox(color: Color(0x5524116D)),
-                const Center(
-                  child: Icon(
-                    Icons.lock_rounded,
-                    color: AppColors.white,
-                    size: 48,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        chip: 'JOURNEY REQUIRED',
-        title: 'Start a journey to play',
-        body:
-            'Rail Adventure and Rail Rush are available while an active journey is in progress.',
-        extra: SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: () {
-              Navigator.of(context).pop();
-              context.push(AppRoutes.liveJourneyPath);
-            },
-            icon: const Icon(Icons.train_rounded),
-            label: const Text('Open Live Journey'),
-          ),
-        ),
-      ),
-    );
-    return;
-  }
-  _showPremiumSheet(
-    context,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Yogyakarta Stage',
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(color: AppColors.navy),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          state.puzzleJalurCompleted
-              ? 'Rail Rush complete · +${state.jelajahGamePoints} Poin Jelajah. Choose a challenge to replay.'
-              : state.isJourneyComplete
-              ? 'Journey complete. Both local challenges remain available to replay.'
-              : 'Play during your active journey. Rail Rush progress is saved on this device.',
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF687792)),
-        ),
-        const SizedBox(height: 18),
-        _GameCard(
-          title: 'Rail Adventure',
-          subtitle: state.trainRunnerCompleted
-              ? 'Best ${state.trainRunnerBestScore} · ${state.trainRunnerBestTickets} tickets'
-              : 'Jump, collect tickets, and use boost',
-          image:
-              'assets/images/games/train_runner/yogyakarta_night_panorama.png',
-          color: const Color(0xFF245FD8),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push(AppRoutes.trainRunnerPath);
-          },
-        ),
-        const SizedBox(height: 12),
-        _GameCard(
-          title: 'Rail Rush',
-          subtitle: state.puzzleJalurCompleted
-              ? '5/5 checkpoints · Rail Pathfinder · +50 Poin Jelajah'
-              : '${state.railRushStationStampIds.length}/5 checkpoints · rotate tracks before time runs out',
-          image:
-              'assets/images/games/puzzle_jalur/yogyakarta_station_strip.png',
-          color: const Color(0xFF6337CF),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push(AppRoutes.puzzleJalurPath);
-          },
-        ),
-      ],
     ),
   );
 }
@@ -1791,12 +3296,18 @@ class _SheetProgress extends StatelessWidget {
                 context,
               ).textTheme.labelLarge?.copyWith(color: AppColors.navy),
             ),
-            const Spacer(),
-            Text(
-              label,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(color: AppColors.kaiBlue),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  label,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(color: AppColors.kaiBlue),
+                ),
+              ),
             ),
           ],
         ),
@@ -1840,98 +3351,6 @@ class _RewardLine extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _GameCard extends StatelessWidget {
-  const _GameCard({
-    required this.title,
-    required this.subtitle,
-    required this.image,
-    required this.color,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final String image;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      borderRadius: AppRadii.card,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadii.card,
-        child: SizedBox(
-          height: 132,
-          child: ClipRRect(
-            borderRadius: AppRadii.card,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  image,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
-                ),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xEE101B4B), Color(0x4424116D)],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(color: AppColors.white),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              subtitle,
-                              maxLines: 2,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: const Color(0xFFE1E7FF)),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: const BoxDecoration(
-                          color: Color(0x33FFFFFF),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.play_arrow_rounded,
-                          color: AppColors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -50,6 +50,21 @@ void main() {
       board[1] = board[1].withRotation(board[1].rotation + 1);
       expect(validateRoute(board), isNull);
       expect(findBrokenTiles(board, level), contains(1));
+      final analysis = analyzeRoute(board);
+      expect(analysis.isValid, isFalse);
+      expect(analysis.reachableTiles, contains(0));
+      expect(analysis.brokenEdges, isNotEmpty);
+      expect(analysis.brokenTileIndices, contains(1));
+    });
+
+    test('route analysis exposes a complete path without broken edges', () {
+      final level = railRushLevels.last;
+      final analysis = analyzeRoute(level.baseBoard);
+      expect(analysis.isValid, isTrue);
+      expect(analysis.finalPath, level.path);
+      expect(analysis.reachableTiles, containsAll(level.path));
+      expect(analysis.brokenEdges, isEmpty);
+      expect(level.sceneAsset, contains('level_5_scene.webp'));
     });
 
     test('hint is limited to three and never rotates a tile', () {
@@ -103,6 +118,7 @@ void main() {
         bestScores: {1: 88},
         badgeUnlocked: true,
         dailyStreak: 3,
+        tutorialSeen: true,
       );
       final restored = RailRushProgress.fromJson(progress.toJson());
       expect(restored.highestUnlockedLevel, 4);
@@ -110,10 +126,12 @@ void main() {
       expect(restored.bestScores[1], 88);
       expect(restored.badgeUnlocked, isTrue);
       expect(restored.dailyStreak, 3);
+      expect(restored.tutorialSeen, isTrue);
 
       final malformed = RailRushProgress.fromJson({'highestUnlockedLevel': 99});
       expect(malformed.highestUnlockedLevel, 5);
       expect(RailRushProgress.fromJson('broken').highestUnlockedLevel, 1);
+      expect(RailRushProgress.fromJson({'version': 1}).tutorialSeen, isFalse);
     });
   });
 }
