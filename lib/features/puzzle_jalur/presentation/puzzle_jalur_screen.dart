@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show PathMetric;
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -450,157 +452,152 @@ class _PuzzleJalurScreenState extends ConsumerState<PuzzleJalurScreen>
     );
   }
 
-  Widget _buildGame(DemoState state) => AnimatedBuilder(
-    animation: Listenable.merge([
-      _timerController,
-      _trainController,
-      _shakeController,
-    ]),
-    builder: (context, _) => LayoutBuilder(
-      key: const ValueKey('rail-rush-game'),
-      builder: (context, constraints) {
-        final compact = constraints.maxHeight < 820;
-        final shake =
-            math.sin(_shakeController.value * math.pi * 6) *
-            (1 - _shakeController.value) *
-            5;
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 430),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16, compact ? 2 : 6, 16, 8),
-              child: Column(
-                children: [
-                  _GameToolbar(
-                    level: _board.level,
-                    completed: state.railRushStationStampIds.length,
-                    daily: _daily,
-                    effects: state.railRushEffectsEnabled,
-                    onBack: _back,
-                    onEffects: _toggleEffects,
-                    onMission: () => _showMission(state),
+  Widget _buildGame(DemoState state) => LayoutBuilder(
+    key: const ValueKey('rail-rush-game'),
+    builder: (context, constraints) {
+      final compact = constraints.maxHeight < 820;
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 430),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, compact ? 2 : 6, 16, 8),
+            child: Column(
+              children: [
+                _GameToolbar(
+                  level: _board.level,
+                  completed: state.railRushStationStampIds.length,
+                  daily: _daily,
+                  effects: state.railRushEffectsEnabled,
+                  onBack: _back,
+                  onEffects: _toggleEffects,
+                  onMission: () => _showMission(state),
+                ),
+                SizedBox(height: compact ? 5 : 8),
+                if (_tutorialStep == _TutorialStep.complete)
+                  _ObjectiveBanner(
+                    solved: _route != null,
+                    broken: _broken.isNotEmpty,
+                  )
+                else
+                  _TutorialCoachCard(
+                    step: _tutorialStep,
+                    onContinue: _completeTutorial,
                   ),
-                  SizedBox(height: compact ? 5 : 8),
-                  if (_tutorialStep == _TutorialStep.complete)
-                    _ObjectiveBanner(
-                      solved: _route != null,
-                      broken: _broken.isNotEmpty,
-                    )
-                  else
-                    _TutorialCoachCard(
-                      step: _tutorialStep,
-                      onContinue: _completeTutorial,
-                    ),
-                  SizedBox(height: compact ? 5 : 7),
-                  _RushTimer(remaining: _remaining),
-                  SizedBox(height: compact ? 5 : 7),
-                  _JourneyScene(
-                    city: _board.level.city,
-                    sceneAsset: _board.level.sceneAsset,
-                    progress:
-                        _phase == _GamePhase.running ||
-                            _phase == _GamePhase.success
-                        ? 1
-                        : _timerController.value,
-                    compact: compact,
-                  ),
-                  SizedBox(height: compact ? 5 : 8),
-                  Expanded(
-                    child: Transform.translate(
-                      offset: Offset(shake, 0),
-                      child: Center(
-                        child: AspectRatio(
-                          aspectRatio: 1,
-                          child: _RotationBoard(
-                            board: _board,
-                            hintIndex: _hintIndex,
-                            hintTurns: _hintTurns,
-                            tutorialIndex: _tutorialTarget,
-                            broken: _broken,
-                            route: _route,
-                            analysis: _analysis,
-                            keyboardIndex: _keyboardIndex,
-                            trainProgress: _trainController.value,
-                            onTap: _rotate,
-                          ),
+                SizedBox(height: compact ? 5 : 7),
+                _RushTimer(controller: _timerController),
+                SizedBox(height: compact ? 5 : 7),
+                _JourneyScene(
+                  city: _board.level.city,
+                  sceneAsset: _board.level.sceneAsset,
+                  progress: _timerController,
+                  forceComplete:
+                      _phase == _GamePhase.running ||
+                      _phase == _GamePhase.success,
+                  compact: compact,
+                ),
+                SizedBox(height: compact ? 5 : 8),
+                Expanded(
+                  child: AnimatedBuilder(
+                    animation: _shakeController,
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: _RotationBoard(
+                          board: _board,
+                          hintIndex: _hintIndex,
+                          hintTurns: _hintTurns,
+                          tutorialIndex: _tutorialTarget,
+                          broken: _broken,
+                          route: _route,
+                          analysis: _analysis,
+                          keyboardIndex: _keyboardIndex,
+                          trainProgress: _trainController,
+                          onTap: _rotate,
                         ),
                       ),
                     ),
+                    builder: (context, child) {
+                      final shake =
+                          math.sin(_shakeController.value * math.pi * 6) *
+                          (1 - _shakeController.value) *
+                          5;
+                      return Transform.translate(
+                        offset: Offset(shake, 0),
+                        child: child,
+                      );
+                    },
                   ),
-                  SizedBox(height: compact ? 6 : 8),
-                  _StatsRow(
-                    moves: _board.moves,
-                    hintsLeft: 3 - _board.hintsUsed,
-                    points: calculatePerformance(
-                      moves: math.max(_board.moves, _board.minimumMoves),
-                      minimumMoves: _board.minimumMoves,
-                      remainingSeconds: _remaining,
-                      maxCombo: _board.maxCombo,
-                      hintsUsed: _board.hintsUsed,
-                    ).points,
-                    onHint: _showHint,
-                  ),
-                  SizedBox(height: compact ? 6 : 8),
-                  SizedBox(
-                    width: double.infinity,
-                    height: compact ? 48 : 52,
-                    child: FilledButton.icon(
-                      key: const Key('rail-rush-run-button'),
-                      onPressed: _isInteractive ? _runTrain : null,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF3B6FF0),
-                        disabledBackgroundColor: const Color(0xFF28395F),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: Text(
-                        _phase == _GamePhase.running
-                            ? 'KERETA BERJALAN'
-                            : _route == null
-                            ? 'PERIKSA JALUR'
-                            : 'JALANKAN KERETA',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                SizedBox(height: compact ? 6 : 8),
+                _StatsRow(
+                  moves: _board.moves,
+                  hintsLeft: 3 - _board.hintsUsed,
+                  minimumMoves: _board.minimumMoves,
+                  maxCombo: _board.maxCombo,
+                  hintsUsed: _board.hintsUsed,
+                  timer: _timerController,
+                  onHint: _showHint,
+                ),
+                SizedBox(height: compact ? 6 : 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: compact ? 48 : 52,
+                  child: FilledButton.icon(
+                    key: const Key('rail-rush-run-button'),
+                    onPressed: _isInteractive ? _runTrain : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF3B6FF0),
+                      disabledBackgroundColor: const Color(0xFF28395F),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(
+                      _phase == _GamePhase.running
+                          ? 'KERETA BERJALAN'
+                          : _route == null
+                          ? 'PERIKSA JALUR'
+                          : 'JALANKAN KERETA',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
                   ),
-                  SizedBox(height: compact ? 3 : 5),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${_daily ? 'DAILY' : 'CAMPAIGN'} · ${_tutorialStep != _TutorialStep.complete
-                              ? 'TUTORIAL AKTIF'
-                              : _phase == _GamePhase.ready
-                              ? 'PUTAR UBIN UNTUK MULAI'
-                              : 'RUSH DIMULAI'}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFAAA4D3),
-                            fontSize: 8,
-                            fontWeight: FontWeight.w700,
-                          ),
+                ),
+                SizedBox(height: compact ? 3 : 5),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${_daily ? 'DAILY' : 'CAMPAIGN'} · ${_tutorialStep != _TutorialStep.complete
+                            ? 'TUTORIAL AKTIF'
+                            : _phase == _GamePhase.ready
+                            ? 'PUTAR UBIN UNTUK MULAI'
+                            : 'RUSH DIMULAI'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFAAA4D3),
+                          fontSize: 8,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      TextButton(
-                        key: const Key('rail-rush-retry-button'),
-                        onPressed: _isInteractive ? _retry : null,
-                        child: const Text(
-                          'ULANGI',
-                          style: TextStyle(fontSize: 9, color: Colors.white),
-                        ),
+                    ),
+                    TextButton(
+                      key: const Key('rail-rush-retry-button'),
+                      onPressed: _isInteractive ? _retry : null,
+                      child: const Text(
+                        'ULANGI',
+                        style: TextStyle(fontSize: 9, color: Colors.white),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        );
-      },
-    ),
+        ),
+      );
+    },
   );
 
   Future<void> _showMission(DemoState state) => showModalBottomSheet<void>(
@@ -1325,41 +1322,48 @@ class _ObjectiveBanner extends StatelessWidget {
 }
 
 class _RushTimer extends StatelessWidget {
-  const _RushTimer({required this.remaining});
-  final double remaining;
+  const _RushTimer({required this.controller});
+  final AnimationController controller;
+
   @override
-  Widget build(BuildContext context) {
-    final danger = remaining <= 10;
-    return Row(
-      children: [
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: remaining / 60,
-              minHeight: 8,
-              backgroundColor: const Color(0x33FFFFFF),
-              valueColor: AlwaysStoppedAnimation(
-                danger ? const Color(0xFFFF5D69) : const Color(0xFF6ED9FF),
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: controller,
+    builder: (context, _) {
+      final remaining = 60 * (1 - controller.value);
+      final danger = remaining <= 10;
+      return Row(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: remaining / 60,
+                minHeight: 8,
+                backgroundColor: const Color(0x33FFFFFF),
+                valueColor: AlwaysStoppedAnimation(
+                  danger ? const Color(0xFFFF5D69) : const Color(0xFF6ED9FF),
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 34,
-          child: Text(
-            remaining.toStringAsFixed(1),
-            style: TextStyle(
-              color: danger ? const Color(0xFFFFBDC2) : const Color(0xFFDCE6FF),
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 34,
+            child: Text(
+              remaining.toStringAsFixed(1),
+              style: TextStyle(
+                color: danger
+                    ? const Color(0xFFFFBDC2)
+                    : const Color(0xFFDCE6FF),
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
-        ),
-      ],
-    );
-  }
+        ],
+      );
+    },
+  );
 }
 
 class _JourneyScene extends StatelessWidget {
@@ -1367,11 +1371,13 @@ class _JourneyScene extends StatelessWidget {
     required this.city,
     required this.sceneAsset,
     required this.progress,
+    required this.forceComplete,
     required this.compact,
   });
   final String city;
   final String sceneAsset;
-  final double progress;
+  final AnimationController progress;
+  final bool forceComplete;
   final bool compact;
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -1381,10 +1387,13 @@ class _JourneyScene extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            sceneAsset,
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
+          RepaintBoundary(
+            child: Image.asset(
+              sceneAsset,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              cacheWidth: 1536,
+            ),
           ),
           const DecoratedBox(
             decoration: BoxDecoration(
@@ -1409,11 +1418,16 @@ class _JourneyScene extends StatelessWidget {
             bottom: 15,
             child: Container(height: 2, color: const Color(0x88B9B0F8)),
           ),
-          AnimatedAlign(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.linear,
-            alignment: Alignment(-.82 + progress.clamp(0, 1) * 1.62, .78),
+          AnimatedBuilder(
+            animation: progress,
             child: const SizedBox(width: 58, child: _MiniTrain()),
+            builder: (context, child) {
+              final value = forceComplete ? 1.0 : progress.value;
+              return Align(
+                alignment: Alignment(-.82 + value.clamp(0, 1) * 1.62, .78),
+                child: child,
+              );
+            },
           ),
         ],
       ),
@@ -1452,6 +1466,7 @@ class _MiniTrain extends StatelessWidget {
       'assets/images/games/puzzle_jalur/v2/rail_rush_locomotive.webp',
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
+      cacheWidth: 384,
     ),
   );
 }
@@ -1477,7 +1492,7 @@ class _RotationBoard extends StatelessWidget {
   final List<int>? route;
   final RailRushRouteAnalysis analysis;
   final int keyboardIndex;
-  final double trainProgress;
+  final AnimationController trainProgress;
   final ValueChanged<int> onTap;
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -1521,28 +1536,34 @@ class _RotationBoard extends StatelessWidget {
                 top: position(index).dy,
                 width: tileSize,
                 height: tileSize,
-                child: _RailTile(
-                  key: Key('rail-rush-tile-$index'),
-                  tile: board.tiles[index],
-                  hinted: hintIndex == index,
-                  hintTurns: hintIndex == index ? hintTurns : 0,
-                  tutorialTarget: tutorialIndex == index,
-                  broken: broken.contains(index),
-                  active: routeSet.contains(index),
-                  reachable: analysis.reachableTiles.contains(index),
-                  brokenDirections: {
-                    for (final edge in analysis.brokenEdges)
-                      if (edge.tileIndex == index) edge.direction,
-                  },
-                  selected: keyboardIndex == index,
-                  onTap: () => onTap(index),
+                child: RepaintBoundary(
+                  child: _RailTile(
+                    key: Key('rail-rush-tile-$index'),
+                    tile: board.tiles[index],
+                    hinted: hintIndex == index,
+                    hintTurns: hintIndex == index ? hintTurns : 0,
+                    tutorialTarget: tutorialIndex == index,
+                    broken: broken.contains(index),
+                    active: routeSet.contains(index),
+                    reachable: analysis.reachableTiles.contains(index),
+                    brokenDirections: {
+                      for (final edge in analysis.brokenEdges)
+                        if (edge.tileIndex == index) edge.direction,
+                    },
+                    selected: keyboardIndex == index,
+                    onTap: () => onTap(index),
+                  ),
                 ),
               ),
-            if (route != null && route!.isNotEmpty && trainProgress > 0)
+            if (route != null && route!.isNotEmpty)
               _BoardTrain(
-                path: route!,
+                points: route!
+                    .map(
+                      (index) =>
+                          position(index) + Offset(tileSize / 2, tileSize / 2),
+                    )
+                    .toList(growable: false),
                 progress: trainProgress,
-                positionFor: position,
                 tileSize: tileSize,
               ),
           ],
@@ -1829,22 +1850,40 @@ class _RailTilePainter extends CustomPainter {
       !oldDelegate.brokenDirections.containsAll(brokenDirections);
 }
 
-class _BoardTrain extends StatelessWidget {
+class _BoardTrain extends StatefulWidget {
   const _BoardTrain({
-    required this.path,
+    required this.points,
     required this.progress,
-    required this.positionFor,
     required this.tileSize,
   });
-  final List<int> path;
-  final double progress;
-  final Offset Function(int) positionFor;
+  final List<Offset> points;
+  final AnimationController progress;
   final double tileSize;
+
   @override
-  Widget build(BuildContext context) {
-    final points = path
-        .map((index) => positionFor(index) + Offset(tileSize / 2, tileSize / 2))
-        .toList();
+  State<_BoardTrain> createState() => _BoardTrainState();
+}
+
+class _BoardTrainState extends State<_BoardTrain> {
+  late PathMetric _metric;
+
+  @override
+  void initState() {
+    super.initState();
+    _rebuildMetric();
+  }
+
+  @override
+  void didUpdateWidget(covariant _BoardTrain oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.tileSize != widget.tileSize ||
+        !listEquals(oldWidget.points, widget.points)) {
+      _rebuildMetric();
+    }
+  }
+
+  void _rebuildMetric() {
+    final points = widget.points;
     final track = Path()..moveTo(points.first.dx, points.first.dy);
     for (var i = 1; i < points.length - 1; i++) {
       final midpoint = Offset.lerp(points[i], points[i + 1], .5)!;
@@ -1856,31 +1895,42 @@ class _BoardTrain extends StatelessWidget {
       );
     }
     track.lineTo(points.last.dx, points.last.dy);
-    final metric = track.computeMetrics().first;
-    final tangent = metric.getTangentForOffset(
-      metric.length * progress.clamp(0, 1),
-    )!;
-    return Positioned(
-      left: tangent.position.dx - 19,
-      top: tangent.position.dy - 12,
-      child: Transform.rotate(
-        angle: tangent.angle,
-        child: const SizedBox(width: 38, child: _MiniTrain()),
-      ),
-    );
+    _metric = track.computeMetrics().first;
   }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: widget.progress,
+    child: const SizedBox(width: 38, child: _MiniTrain()),
+    builder: (context, child) {
+      final tangent = _metric.getTangentForOffset(
+        _metric.length * widget.progress.value.clamp(0, 1),
+      )!;
+      return Positioned(
+        left: tangent.position.dx - 19,
+        top: tangent.position.dy - 12,
+        child: Transform.rotate(angle: tangent.angle, child: child),
+      );
+    },
+  );
 }
 
 class _StatsRow extends StatelessWidget {
   const _StatsRow({
     required this.moves,
     required this.hintsLeft,
-    required this.points,
+    required this.minimumMoves,
+    required this.maxCombo,
+    required this.hintsUsed,
+    required this.timer,
     required this.onHint,
   });
   final int moves;
   final int hintsLeft;
-  final int points;
+  final int minimumMoves;
+  final int maxCombo;
+  final int hintsUsed;
+  final AnimationController timer;
   final VoidCallback onHint;
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -1906,11 +1956,23 @@ class _StatsRow extends StatelessWidget {
         ),
         const SizedBox(width: 7),
         Expanded(
-          child: _StatCard(
-            icon: Icons.confirmation_num_rounded,
-            label: 'SKOR LEVEL',
-            value: '+$points',
-            gold: true,
+          child: AnimatedBuilder(
+            animation: timer,
+            builder: (context, _) {
+              final points = calculatePerformance(
+                moves: math.max(moves, minimumMoves),
+                minimumMoves: minimumMoves,
+                remainingSeconds: 60 * (1 - timer.value),
+                maxCombo: maxCombo,
+                hintsUsed: hintsUsed,
+              ).points;
+              return _StatCard(
+                icon: Icons.confirmation_num_rounded,
+                label: 'SKOR LEVEL',
+                value: '+$points',
+                gold: true,
+              );
+            },
           ),
         ),
       ],
@@ -2357,6 +2419,7 @@ class _RailRushAudio {
   static const _root = 'audio/games/puzzle_jalur/';
   final AudioPlayer _ambience = AudioPlayer(playerId: 'rail-rush-ambience');
   final AudioPlayer _effect = AudioPlayer(playerId: 'rail-rush-effects');
+  Future<AudioPool>? _rotatePool;
   bool _started = false;
   bool _enabled = true;
 
@@ -2378,6 +2441,19 @@ class _RailRushAudio {
   Future<void> resumeAmbience() => startAmbience();
   Future<void> cue(String name) async {
     if (!_enabled) return;
+    if (name == 'rotate.wav') {
+      try {
+        final pool = await (_rotatePool ??= AudioPool.createFromAsset(
+          path: '${_root}rotate.wav',
+          minPlayers: 2,
+          maxPlayers: 3,
+        ));
+        await pool.start(volume: .6);
+        return;
+      } catch (_) {
+        // Keep the single-player fallback for unsupported platforms.
+      }
+    }
     try {
       await _effect.stop();
       await _effect.play(AssetSource('$_root$name'), volume: .6);
@@ -2394,5 +2470,11 @@ class _RailRushAudio {
   Future<void> dispose() async {
     await _ambience.dispose();
     await _effect.dispose();
+    final rotatePool = _rotatePool;
+    if (rotatePool != null) {
+      try {
+        await (await rotatePool).dispose();
+      } catch (_) {}
+    }
   }
 }
