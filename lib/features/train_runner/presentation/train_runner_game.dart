@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -96,18 +97,23 @@ class TrainRunnerGame extends FlameGame {
     String selectedSkinId = 'pelopor',
     this.reducedMotion = false,
   }) : runnerWorld = runnerWorld ?? TrainRunnerWorld(),
-       _selectedSkinId = selectedSkinId;
+       _selectedSkinId = selectedSkinId,
+       _requestedSkinId = selectedSkinId;
 
   final TrainRunnerWorld runnerWorld;
   final ValueChanged<RunnerSnapshot> onSnapshot;
   final ValueChanged<RunnerCue> onCue;
   final VoidCallback onGameOver;
   bool reducedMotion;
+  String get selectedSkinId => _selectedSkinId;
 
   final Map<RailAdventureTheme, ui.Image> _farBackgrounds = {};
   final Map<RailAdventureTheme, ui.Image> _midgrounds = {};
   final Map<String, ui.Image> _skinSprites = {};
+  final Map<RailAdventureTheme, Future<void>> _themeLoads = {};
+  final Map<String, Future<void>> _skinLoads = {};
   String _selectedSkinId;
+  String _requestedSkinId;
   ui.Image? _ballastTexture;
   ui.Image? _barrierSprite;
   ui.Image? _overheadBarrierSprite;
@@ -125,30 +131,49 @@ class TrainRunnerGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    final assetPaths = <String>[
-      for (final theme in RailAdventureTheme.values) ...[
-        theme.farAsset,
-        theme.midAsset,
-      ],
-      for (final skin in railAdventureSkins)
-        skin.assetPath.replaceFirst('assets/images/', ''),
+    final foregroundLoad = images.loadAll(const [
       'games/train_runner/v4/rail_ballast_texture.webp',
       'games/train_runner/v4/ground_barrier.webp',
       'games/train_runner/v4/overhead_barrier.webp',
-    ];
-    final loaded = await images.loadAll(assetPaths);
-    var index = 0;
-    for (final theme in RailAdventureTheme.values) {
-      _farBackgrounds[theme] = loaded[index++];
-      _midgrounds[theme] = loaded[index++];
-    }
-    for (final skin in railAdventureSkins) {
-      _skinSprites[skin.id] = loaded[index++];
-    }
-    _ballastTexture = loaded[index++];
-    _barrierSprite = loaded[index++];
-    _overheadBarrierSprite = loaded[index];
+    ]);
+    await Future.wait([
+      foregroundLoad,
+      _ensureThemeLoaded(RailAdventureTheme.jakarta),
+      _ensureSkinLoaded(_selectedSkinId),
+    ]);
+    final foreground = await foregroundLoad;
+    _ballastTexture = foreground[0];
+    _barrierSprite = foreground[1];
+    _overheadBarrierSprite = foreground[2];
     _emitSnapshot();
+  }
+
+  Future<void> _ensureThemeLoaded(RailAdventureTheme theme) =>
+      _themeLoads.putIfAbsent(theme, () async {
+        final loaded = await images.loadAll([theme.farAsset, theme.midAsset]);
+        _farBackgrounds[theme] = loaded[0];
+        _midgrounds[theme] = loaded[1];
+      });
+
+  Future<void> _ensureSkinLoaded(String id) =>
+      _skinLoads.putIfAbsent(id, () async {
+        final skin = railAdventureSkinById(id);
+        final path = skin.assetPath.replaceFirst('assets/images/', '');
+        _skinSprites[id] = await images.load(path);
+      });
+
+  void _clearTheme(RailAdventureTheme theme) {
+    if (theme == RailAdventureTheme.jakarta ||
+        theme == _theme ||
+        !_farBackgrounds.containsKey(theme)) {
+      return;
+    }
+    _farBackgrounds.remove(theme);
+    _midgrounds.remove(theme);
+    _themeLoads.remove(theme);
+    images
+      ..clear(theme.farAsset)
+      ..clear(theme.midAsset);
   }
 
   @override
@@ -157,8 +182,14 @@ class TrainRunnerGame extends FlameGame {
     runnerWorld.viewportWidth = math.max(320, size.x);
     final priorStatus = runnerWorld.status;
     final cues = runnerWorld.update(dt);
+    if (runnerWorld.score >= 3000) {
+      unawaited(_ensureThemeLoaded(RailAdventureTheme.cirebon));
+    }
+    if (runnerWorld.score >= 7000) {
+      unawaited(_ensureThemeLoaded(RailAdventureTheme.yogyakarta));
+    }
     final desiredTheme = railAdventureThemeForScore(runnerWorld.score);
-    if (desiredTheme != _theme) {
+    if (desiredTheme != _theme && _farBackgrounds.containsKey(desiredTheme)) {
       _previousTheme = _theme;
       _theme = desiredTheme;
       _themeTransition = reducedMotion ? 1 : 0;
@@ -169,6 +200,7 @@ class TrainRunnerGame extends FlameGame {
         1,
         _themeTransition + dt / themeTransitionDuration,
       );
+      if (_themeTransition >= 1) _clearTheme(_previousTheme);
     }
     _cityLabelRemaining = math.max(0, _cityLabelRemaining - dt);
     final boostTarget = runnerWorld.isBoosting ? 1.0 : 0.0;
@@ -178,11 +210,11 @@ class TrainRunnerGame extends FlameGame {
     for (final cue in cues) {
       onCue(cue);
       if (cue == RunnerCue.coin) {
-        _effects.add(_RunnerEffect.sparkle());
+        _addEffect(_RunnerEffect.sparkle());
       } else if (cue == RunnerCue.landing) {
-        _effects.add(_RunnerEffect.dust());
+        _addEffect(_RunnerEffect.dust());
       } else if (cue == RunnerCue.obstacleBreak) {
-        _effects.add(_RunnerEffect.shards());
+        _addEffect(_RunnerEffect.shards());
       }
     }
     for (final effect in _effects) {
@@ -199,6 +231,12 @@ class TrainRunnerGame extends FlameGame {
         runnerWorld.status == RunnerStatus.gameOver) {
       onGameOver();
     }
+  }
+
+  void _addEffect(_RunnerEffect effect) {
+    const maxActiveEffects = 24;
+    if (_effects.length >= maxActiveEffects) _effects.removeAt(0);
+    _effects.add(effect);
   }
 
   bool jump() {
@@ -250,15 +288,37 @@ class TrainRunnerGame extends FlameGame {
     _previousTheme = _theme;
     _themeTransition = 1;
     _cityLabelRemaining = 0;
+    for (final theme in RailAdventureTheme.values) {
+      if (theme != RailAdventureTheme.jakarta) _clearTheme(theme);
+    }
     resumeEngine();
     _emitSnapshot();
   }
 
-  void setSelectedSkin(String id) {
-    if (_skinSprites.containsKey(id) ||
-        railAdventureSkins.any((skin) => skin.id == id)) {
-      _selectedSkinId = id;
+  Future<void> setSelectedSkin(String id) async {
+    if (!railAdventureSkins.any((skin) => skin.id == id)) return;
+    _requestedSkinId = id;
+    await _ensureSkinLoaded(id);
+    if (_requestedSkinId != id) {
+      if (id != _selectedSkinId) {
+        final stalePath = railAdventureSkinById(
+          id,
+        ).assetPath.replaceFirst('assets/images/', '');
+        _skinSprites.remove(id);
+        _skinLoads.remove(id);
+        images.clear(stalePath);
+      }
+      return;
     }
+    final previousId = _selectedSkinId;
+    _selectedSkinId = id;
+    if (previousId == id) return;
+    final previousPath = railAdventureSkinById(
+      previousId,
+    ).assetPath.replaceFirst('assets/images/', '');
+    _skinSprites.remove(previousId);
+    _skinLoads.remove(previousId);
+    images.clear(previousPath);
   }
 
   void _emitSnapshot() {
@@ -477,10 +537,12 @@ class TrainRunnerGame extends FlameGame {
     final visualHeight = runnerWorld.isDucking
         ? TrainRunnerWorld.playerVisualHeight * .72
         : TrainRunnerWorld.playerVisualHeight;
+    final visualWidth = TrainRunnerWorld.playerVisualWidth;
+    final playerCenterX = TrainRunnerWorld.playerX + 14;
     final rect = Rect.fromLTWH(
-      TrainRunnerWorld.playerX - 28 + _boostVisualStrength * 6,
+      playerCenterX - visualWidth / 2 + _boostVisualStrength * 6,
       groundY - visualHeight - 4 - altitude,
-      TrainRunnerWorld.playerVisualWidth,
+      visualWidth,
       visualHeight,
     );
     if (_boostVisualStrength > .02) {
@@ -507,7 +569,7 @@ class TrainRunnerGame extends FlameGame {
         canvas: canvas,
         rect: rect,
         image: trainSprite,
-        fit: BoxFit.fill,
+        fit: BoxFit.contain,
         filterQuality: FilterQuality.high,
       );
     } else {
@@ -656,12 +718,12 @@ class TrainRunnerGame extends FlameGame {
       paintImage(
         canvas: canvas,
         rect: Rect.fromCenter(
-          center: Offset(x, groundY - 24),
-          width: 92,
-          height: 80,
+          center: Offset(x, groundY - 27),
+          width: 78,
+          height: 54,
         ),
         image: overheadSprite,
-        fit: BoxFit.fill,
+        fit: BoxFit.contain,
         filterQuality: FilterQuality.high,
       );
       canvas.restore();

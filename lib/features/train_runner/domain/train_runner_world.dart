@@ -36,8 +36,11 @@ class TrainRunnerWorld {
   }
 
   static const double playerX = 62;
-  static const double playerVisualWidth = 84;
-  static const double playerVisualHeight = 46;
+  // The locomotive skins are compact cab/head illustrations, not long train
+  // cars. Keep the render box close to their native aspect ratio while the
+  // forgiving gameplay hitbox remains unchanged below.
+  static const double playerVisualWidth = 72;
+  static const double playerVisualHeight = 50;
   static const double playerHitboxWidth = 56;
   static const double playerHitboxHeight = 30;
   static const double obstacleHitboxWidth = 30;

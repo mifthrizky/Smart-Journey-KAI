@@ -26,22 +26,25 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
     with WidgetsBindingObserver {
   late final TrainRunnerGame _game;
   late final _RunnerAudio _audio;
-  RunnerSnapshot _snapshot = const RunnerSnapshot(
-    score: 0,
-    tickets: 0,
-    successfulDucks: 0,
-    obstaclesBroken: 0,
-    canBoost: true,
-    isBoosting: false,
-    boostRemaining: 0,
-    boostCooldown: 0,
-    isDucking: false,
-    tutorialStep: RunnerTutorialStep.jump,
-    status: RunnerStatus.running,
-    theme: RailAdventureTheme.jakarta,
-    themeTransition: 1,
-    cityLabelVisible: false,
+  final ValueNotifier<RunnerSnapshot> _snapshotNotifier = ValueNotifier(
+    const RunnerSnapshot(
+      score: 0,
+      tickets: 0,
+      successfulDucks: 0,
+      obstaclesBroken: 0,
+      canBoost: true,
+      isBoosting: false,
+      boostRemaining: 0,
+      boostCooldown: 0,
+      isDucking: false,
+      tutorialStep: RunnerTutorialStep.jump,
+      status: RunnerStatus.running,
+      theme: RailAdventureTheme.jakarta,
+      themeTransition: 1,
+      cityLabelVisible: false,
+    ),
   );
+  RunnerSnapshot get _snapshot => _snapshotNotifier.value;
   bool _showLobby = true;
   late String _previewSkinId;
   bool _paused = false;
@@ -87,13 +90,14 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _keyboardFocus.dispose();
+    _snapshotNotifier.dispose();
     unawaited(_audio.dispose());
     super.dispose();
   }
 
   void _onSnapshot(RunnerSnapshot snapshot) {
     if (!mounted) return;
-    setState(() => _snapshot = snapshot);
+    _snapshotNotifier.value = snapshot;
     if (!_showLobby) _claimCompletedMissions(snapshot);
   }
 
@@ -188,7 +192,20 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
     final selected = ref
         .read(demoControllerProvider)
         .selectedRailAdventureSkinId;
-    _game.setSelectedSkin(selected);
+    if (_game.selectedSkinId == selected) {
+      _beginJourney();
+      return;
+    }
+    unawaited(_prepareSkinAndStart(selected));
+  }
+
+  Future<void> _prepareSkinAndStart(String selected) async {
+    await _game.setSelectedSkin(selected);
+    if (!mounted) return;
+    _beginJourney();
+  }
+
+  void _beginJourney() {
     _game.restartGame();
     setState(() {
       _showLobby = false;
@@ -214,7 +231,7 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
 
   void _selectSkin(String id) {
     ref.read(demoControllerProvider.notifier).selectRailAdventureSkin(id);
-    _game.setSelectedSkin(id);
+    unawaited(_game.setSelectedSkin(id));
   }
 
   void _previewSkin(String id) => setState(() => _previewSkinId = id);
@@ -240,7 +257,7 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
     };
     if (result == RailAdventurePurchaseResult.purchased ||
         result == RailAdventurePurchaseResult.alreadyOwned) {
-      _game.setSelectedSkin(skin.id);
+      unawaited(_game.setSelectedSkin(skin.id));
     }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -315,18 +332,30 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
                   children: [
                     Column(
                       children: [
-                        _RunnerToolbar(
-                          city: _snapshot.theme.city,
-                          onBack: _goBack,
-                          onPause: _pause,
+                        ValueListenableBuilder<RunnerSnapshot>(
+                          valueListenable: _snapshotNotifier,
+                          builder: (context, snapshot, _) => _RunnerToolbar(
+                            city: snapshot.theme.city,
+                            onBack: _goBack,
+                            onPause: _pause,
+                          ),
                         ),
-                        _ScoreHud(snapshot: _snapshot, compact: compact),
+                        ValueListenableBuilder<RunnerSnapshot>(
+                          valueListenable: _snapshotNotifier,
+                          builder: (context, snapshot, _) =>
+                              _ScoreHud(snapshot: snapshot, compact: compact),
+                        ),
                         const SizedBox(height: 6),
-                        _RunnerMissionStrip(
-                          snapshot: _snapshot,
-                          mission: activeMission,
-                          completedCount:
-                              state.completedRailAdventureMissionIds.length,
+                        ValueListenableBuilder<RunnerSnapshot>(
+                          valueListenable: _snapshotNotifier,
+                          builder: (context, snapshot, _) =>
+                              _RunnerMissionStrip(
+                                snapshot: snapshot,
+                                mission: activeMission,
+                                completedCount: state
+                                    .completedRailAdventureMissionIds
+                                    .length,
+                              ),
                         ),
                         const SizedBox(height: 6),
                         Expanded(
@@ -341,28 +370,39 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
                             ),
                           ),
                         ),
-                        _RunnerControls(
-                          snapshot: _snapshot,
-                          compact: compact,
-                          onJump: _jump,
-                          onBoost: _boost,
-                          onDownPressed: _pressDown,
-                          onDownReleased: _releaseDown,
+                        ValueListenableBuilder<RunnerSnapshot>(
+                          valueListenable: _snapshotNotifier,
+                          builder: (context, snapshot, _) => _RunnerControls(
+                            snapshot: snapshot,
+                            compact: compact,
+                            onJump: _jump,
+                            onBoost: _boost,
+                            onDownPressed: _pressDown,
+                            onDownReleased: _releaseDown,
+                          ),
                         ),
                       ],
                     ),
-                    if (_snapshot.tutorialStep != RunnerTutorialStep.complete &&
-                        !_showLobby &&
-                        !_paused &&
-                        !_gameOver)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: compact ? 151 : 165,
-                        child: Center(
-                          child: _TutorialHint(step: _snapshot.tutorialStep),
-                        ),
-                      ),
+                    ValueListenableBuilder<RunnerSnapshot>(
+                      valueListenable: _snapshotNotifier,
+                      builder: (context, snapshot, _) {
+                        if (snapshot.tutorialStep ==
+                                RunnerTutorialStep.complete ||
+                            _showLobby ||
+                            _paused ||
+                            _gameOver) {
+                          return const SizedBox.shrink();
+                        }
+                        return Positioned(
+                          left: 0,
+                          right: 0,
+                          top: compact ? 151 : 165,
+                          child: Center(
+                            child: _TutorialHint(step: snapshot.tutorialStep),
+                          ),
+                        );
+                      },
+                    ),
                     if (_paused)
                       _GameOverlay(
                         key: const Key('runner-pause-overlay'),
@@ -390,17 +430,24 @@ class _TrainRunnerScreenState extends ConsumerState<TrainRunnerScreen>
                         onSecondary: _openLobby,
                         onExit: _goBack,
                       ),
-                    if (_snapshot.cityLabelVisible && !_showLobby)
-                      Positioned(
-                        top: compact ? 142 : 154,
-                        left: 0,
-                        right: 0,
-                        child: Center(
-                          child: _CityTransitionLabel(
-                            city: _snapshot.theme.city,
+                    ValueListenableBuilder<RunnerSnapshot>(
+                      valueListenable: _snapshotNotifier,
+                      builder: (context, snapshot, _) {
+                        if (!snapshot.cityLabelVisible || _showLobby) {
+                          return const SizedBox.shrink();
+                        }
+                        return Positioned(
+                          top: compact ? 142 : 154,
+                          left: 0,
+                          right: 0,
+                          child: Center(
+                            child: _CityTransitionLabel(
+                              city: snapshot.theme.city,
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
+                    ),
                     if (_showLobby)
                       _RailAdventureLobby(
                         previewSkinId: _previewSkinId,
@@ -1489,6 +1536,7 @@ class _RunnerAudio {
     for (final cue in RunnerCue.values)
       cue: AudioPlayer(playerId: 'runner-${cue.name}'),
   };
+  Future<AudioPool>? _coinPool;
   _RunnerMusicState _state = _RunnerMusicState.stopped;
   Future<void>? _startOperation;
 
@@ -1565,6 +1613,20 @@ class _RunnerAudio {
       RunnerCue.collision => 'collision.wav',
       RunnerCue.obstacleBreak => 'collision.wav',
     };
+    if (cue == RunnerCue.coin) {
+      try {
+        final pool = await (_coinPool ??= AudioPool.createFromAsset(
+          path: '${_root}coin.wav',
+          minPlayers: 2,
+          maxPlayers: 3,
+        ));
+        await pool.start(volume: .42);
+        return;
+      } catch (_) {
+        // Fall back to the dedicated player below when a platform cannot
+        // initialize an audio pool.
+      }
+    }
     try {
       final player = _effects[cue]!;
       await player.stop();
@@ -1592,6 +1654,12 @@ class _RunnerAudio {
 
   Future<void> dispose() async {
     await _music.dispose();
+    final coinPool = _coinPool;
+    if (coinPool != null) {
+      try {
+        await (await coinPool).dispose();
+      } catch (_) {}
+    }
     for (final player in _effects.values) {
       await player.dispose();
     }
