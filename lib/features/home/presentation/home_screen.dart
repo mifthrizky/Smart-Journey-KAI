@@ -226,8 +226,15 @@ class _HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The web reference has no system status bar, while Android devices can
+    // reserve a sizeable top inset for a notch or camera cutout. SafeArea
+    // moves the greeting below that inset, so the header must grow by the
+    // same amount; otherwise the fixed Pay-card overlap covers the name.
+    final topSystemInset = MediaQuery.viewPaddingOf(context).top;
+
     return SizedBox(
-      height: 190,
+      key: const Key('home-header'),
+      height: 190 + topSystemInset,
       child: ClipPath(
         clipper: const _HeaderWaveClipper(),
         child: DecoratedBox(
@@ -429,6 +436,7 @@ class _PayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: const Key('home-pay-card'),
       height: 160,
       padding: const EdgeInsets.fromLTRB(16, 13, 16, 10),
       decoration: BoxDecoration(

@@ -70,6 +70,45 @@ void main() {
     );
   }
 
+  testWidgets('Home header reserves Android status-bar inset', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+
+    await tester.pumpWidget(const ProviderScope(child: JelajahApp()));
+    await tester.pumpAndSettle();
+
+    final baseHeaderRect = tester.getRect(find.byKey(const Key('home-header')));
+    final baseNameRect = tester.getRect(find.text('Rina').first);
+    final basePayCardRect = tester.getRect(
+      find.byKey(const Key('home-pay-card')),
+    );
+
+    tester.view.padding = const FakeViewPadding(top: 44);
+    tester.view.viewPadding = const FakeViewPadding(top: 44);
+    await tester.pumpAndSettle();
+
+    final insetHeaderRect = tester.getRect(
+      find.byKey(const Key('home-header')),
+    );
+    final insetNameRect = tester.getRect(find.text('Rina').first);
+    final insetPayCardRect = tester.getRect(
+      find.byKey(const Key('home-pay-card')),
+    );
+
+    expect(insetHeaderRect.height - baseHeaderRect.height, 44);
+    expect(insetNameRect.bottom - baseNameRect.bottom, 44);
+    expect(insetPayCardRect.top - basePayCardRect.top, 44);
+    expect(
+      insetPayCardRect.top - insetNameRect.bottom,
+      closeTo(basePayCardRect.top - baseNameRect.bottom, .01),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Home utility controls retain deterministic feedback', (
     tester,
   ) async {
