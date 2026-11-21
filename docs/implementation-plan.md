@@ -261,6 +261,19 @@ Folder names may be adjusted to match `flutter create` conventions, but concerns
 - [x] Make the Web boot shell fluid at both `393x852` and the `1080x2340` portrait recording canvas so the HTML-to-Flutter handoff keeps a consistent visual scale.
 - [x] Complete full-suite and Web release-build validation.
 
+### Phase 14 — Game runtime optimization
+
+**Status:** Implementation complete; automated and release-build validation recorded in the final handoff.
+
+- [x] Isolate Rail Rush timer, journey train, board train, and shake animations so the complete game tree is not rebuilt every frame.
+- [x] Cache the Rail Rush train path metric and add repaint boundaries around static board tiles and scene artwork.
+- [x] Add decode-size hints for Rail Rush scenes and its miniature locomotive.
+- [x] Keep the Rail Adventure `GameWidget` stable and update HUD/control surfaces through a snapshot notifier.
+- [x] Load only the active Rail Adventure skin and current/prefetched city themes, releasing completed transition assets safely.
+- [x] Downsize phone-runtime sprites while retaining full-resolution PNG sources under `reference/source-assets`.
+- [x] Prewarm repetitive coin/rotation cues through bounded audio pools and cap transient runner effects.
+- [x] Add a runtime sprite decode-budget test and rerun both games' domain/widget suites.
+
 ## Fidelity review method
 
 For each of pages 1–5:
