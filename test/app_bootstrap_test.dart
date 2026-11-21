@@ -28,7 +28,9 @@ void main() {
     );
 
     expect(find.byKey(const Key('startup-departure-scene')), findsOneWidget);
-    expect(find.text('Menyiapkan perjalananmu'), findsOneWidget);
+    expect(find.text('Jelajah Nusantara'), findsOneWidget);
+    expect(find.text('Setiap perjalanan punya cerita'), findsOneWidget);
+    expect(find.text('Memulihkan progres permainan'), findsOneWidget);
     expect(find.text('Good Morning,'), findsNothing);
 
     completer.complete(result());
@@ -106,7 +108,9 @@ void main() {
     expect(find.text('427 / 500 KM'), findsOneWidget);
   });
 
-  testWidgets('iPhone 16 loader uses cinematic hero geometry', (tester) async {
+  testWidgets('iPhone 16 loader uses balanced CC300 hero geometry', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(393, 852));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final completer = Completer<BootstrapResult>();
@@ -131,11 +135,13 @@ void main() {
       find.byKey(const Key('startup-brand-mark')),
     );
 
-    expect(sceneSize.height, greaterThanOrEqualTo(280));
-    expect(trainSize.width, inInclusiveRange(260, 292));
+    expect(sceneSize.height, greaterThanOrEqualTo(300));
+    expect(trainSize.width, inInclusiveRange(250, 286));
+    expect(trainSize.width / trainSize.height, closeTo(1346 / 1168, .02));
     expect(statusSize.width, greaterThanOrEqualTo(340));
-    expect(markSize, const Size(62, 62));
+    expect(markSize, const Size(58, 58));
     expect(find.byKey(const Key('startup-train-fallback')), findsOneWidget);
+    expect(find.byKey(const Key('startup-lavender-accents')), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     completer.complete(result());
@@ -143,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  test('Web boot shell uses fluid cinematic sizing and the shared train', () {
+  test('Web boot shell matches the light CC300 startup experience', () {
     final html = File('web/index.html').readAsStringSync();
 
     expect(
@@ -152,16 +158,15 @@ void main() {
         'name="viewport" content="width=device-width, initial-scale=1.0"',
       ),
     );
-    expect(html, contains('width: min(90vw, 860px)'));
-    expect(html, contains('@media (max-width: 520px)'));
-    expect(html, contains('width: clamp(260px, 72vw, 292px)'));
-    expect(html, contains('font-size: clamp(32px, 7vw, 72px)'));
-    expect(html, contains('width: clamp(250px, 70vw, 680px)'));
-    expect(
-      html,
-      contains('assets/assets/images/loading/jelajah_loading_train.webp'),
-    );
-    expect(html, isNot(contains('width: min(78vw, 330px)')));
+    expect(html, contains('--surface: #f7f9fe'));
+    expect(html, contains('--navy: #142b66'));
+    expect(html, contains('--purple: #6941d9'));
+    expect(html, contains('width: min(100%, 430px)'));
+    expect(html, contains('width: clamp(232px, 73vw, 286px)'));
+    expect(html, contains('aspect-ratio: 1346 / 1168'));
+    expect(html, contains('Setiap perjalanan punya cerita'));
+    expect(html, contains('assets/assets/images/loading/cc300_loading.webp'));
+    expect(html, isNot(contains('boot-landscape')));
   });
 
   for (final size in const [

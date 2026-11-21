@@ -26,11 +26,13 @@ flutter:
   assets:
     - assets/images/home/home_header_scene.webp
     - assets/images/home/jelajah_promo_train.webp
+    - assets/images/home/home_games_promo.webp
     - assets/images/assistant/loko_companion_v2.webp
     - assets/images/live_journey/live_header_scene.webp
     - assets/images/live_journey/conductor_avatar.webp
     - assets/images/live_journey/java_map_base.webp
     - assets/images/loading/jelajah_loading_train.webp
+    - assets/images/loading/cc300_loading.webp
     - assets/images/achievement/achievement_scene.webp
     - assets/images/achievement/yogyakarta_medallion.webp
     - assets/images/jelajah/badges/first_tracks.webp

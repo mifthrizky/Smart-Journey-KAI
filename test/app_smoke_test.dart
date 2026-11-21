@@ -19,6 +19,8 @@ void main() {
     expect(find.text('Jelajah'), findsOneWidget);
     expect(find.text('Account'), findsOneWidget);
 
+    await tester.tap(find.byKey(const Key('home-games-promo-close')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Jelajah'));
     await tester.pumpAndSettle();
 

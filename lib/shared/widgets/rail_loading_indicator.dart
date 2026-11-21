@@ -114,11 +114,14 @@ class _RailRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final startup = variant == RailLoadingVariant.startup;
-    final routeHeight = startup ? 154.0 : 104.0;
+    final routeHeight = startup ? 176.0 : 104.0;
     final maxWidth = startup ? 360.0 : 280.0;
-    final trainWidth = startup ? 166.0 : 112.0;
-    final trainAspectRatio = 640 / 266;
+    final trainWidth = startup ? 150.0 : 112.0;
+    final trainAspectRatio = startup ? 1346 / 1168 : 640 / 266;
     final trainHeight = trainWidth / trainAspectRatio;
+    final trainAsset = startup
+        ? 'assets/images/loading/cc300_loading.webp'
+        : 'assets/images/loading/jelajah_loading_train.webp';
 
     return Semantics(
       liveRegion: true,
@@ -160,7 +163,7 @@ class _RailRoute extends StatelessWidget {
                           width: trainWidth,
                           height: trainHeight,
                           child: Image.asset(
-                            'assets/images/loading/jelajah_loading_train.webp',
+                            trainAsset,
                             fit: BoxFit.contain,
                             filterQuality: FilterQuality.high,
                             excludeFromSemantics: true,
@@ -178,7 +181,7 @@ class _RailRoute extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: startup
-                        ? const Color(0xFFEAE7FF)
+                        ? const Color(0xFF52628A)
                         : const Color(0xFFDCE7FF),
                     letterSpacing: .15,
                   ),
@@ -204,10 +207,10 @@ class _RailRoutePainter extends CustomPainter {
     final metric = route.computeMetrics().first;
     final completed = metric.extractPath(0, metric.length * progress);
     final railBase = startup
-        ? const Color(0x52FFFFFF)
+        ? const Color(0xFFCBD3E8)
         : const Color(0x416C91D8);
     final sleeperColor = startup
-        ? const Color(0x38FFFFFF)
+        ? const Color(0xFFDAE0EF)
         : const Color(0x4C83A6E8);
 
     for (var step = .05; step < .98; step += .055) {
@@ -245,8 +248,10 @@ class _RailRoutePainter extends CustomPainter {
     canvas.drawPath(
       completed,
       Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xFF87B5FF), Color(0xFFFFFFFF)],
+        ..shader = LinearGradient(
+          colors: startup
+              ? const [Color(0xFF6941D9), Color(0xFF9A7FE7)]
+              : const [Color(0xFF87B5FF), Color(0xFFFFFFFF)],
         ).createShader(Offset.zero & size)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.4
@@ -260,9 +265,11 @@ class _RailRoutePainter extends CustomPainter {
       final color = reached
           ? destination && progress >= .94
                 ? const Color(0xFFFFD970)
+                : startup
+                ? const Color(0xFF6941D9)
                 : const Color(0xFFFFFFFF)
           : startup
-          ? const Color(0x668F86C8)
+          ? const Color(0xFFBCC5DD)
           : const Color(0x666D84B7);
       if (reached) {
         canvas.drawCircle(
@@ -275,7 +282,12 @@ class _RailRoutePainter extends CustomPainter {
       canvas.drawCircle(
         point,
         destination ? 2 : 1.6,
-        Paint()..color = reached ? AppColors.deepPurple : color,
+        Paint()
+          ..color = reached
+              ? startup
+                    ? const Color(0xFFF7F9FE)
+                    : AppColors.deepPurple
+              : color,
       );
     }
   }

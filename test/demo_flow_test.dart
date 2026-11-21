@@ -25,6 +25,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Good Morning,'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-games-promo-close')));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open Live Journey'));
     await tester.tap(find.text('Open Live Journey'));
     await tester.pumpAndSettle();

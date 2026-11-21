@@ -9,6 +9,13 @@ import 'package:jelajah_nusantara/data/models/engagement.dart';
 import 'package:jelajah_nusantara/shared/state/demo_state.dart';
 
 void main() {
+  Future<void> dismissGamesPromo(WidgetTester tester) async {
+    final close = find.byKey(const Key('home-games-promo-close'));
+    if (close.evaluate().isEmpty) return;
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('selected Home artwork is bundled', (tester) async {
     final header = await rootBundle.load(
       'assets/images/home/home_header_scene.webp',
@@ -16,9 +23,13 @@ void main() {
     final banner = await rootBundle.load(
       'assets/images/home/jelajah_promo_train.webp',
     );
+    final gamesPromo = await rootBundle.load(
+      'assets/images/home/home_games_promo.webp',
+    );
 
     expect(header.lengthInBytes, greaterThan(20000));
     expect(banner.lengthInBytes, greaterThan(50000));
+    expect(gamesPromo.lengthInBytes, greaterThan(50000));
   });
 
   for (final size in [
@@ -36,6 +47,7 @@ void main() {
 
         await tester.pumpWidget(const ProviderScope(child: JelajahApp()));
         await tester.pumpAndSettle();
+        await dismissGamesPromo(tester);
 
         expect(find.text('Good Morning,'), findsOneWidget);
         expect(find.text('Rina'), findsOneWidget);
@@ -80,6 +92,7 @@ void main() {
 
     await tester.pumpWidget(const ProviderScope(child: JelajahApp()));
     await tester.pumpAndSettle();
+    await dismissGamesPromo(tester);
 
     final baseHeaderRect = tester.getRect(find.byKey(const Key('home-header')));
     final baseNameRect = tester.getRect(find.text('Rina').first);
@@ -119,6 +132,7 @@ void main() {
 
     await tester.pumpWidget(const ProviderScope(child: JelajahApp()));
     await tester.pumpAndSettle();
+    await dismissGamesPromo(tester);
 
     await tester.tap(find.bySemanticsLabel('Cart'));
     await tester.pump();
@@ -134,6 +148,43 @@ void main() {
       find.text('Intercity schedules are outside this demo.'),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home introduces games once and keeps a prominent entry', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ProviderScope(child: JelajahApp()));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('home-games-promo-dialog')), findsOneWidget);
+    final modalBarrier = find.byType(ModalBarrier).last;
+    expect(tester.getSize(modalBarrier), const Size(393, 852));
+    expect(
+      tester.getTopLeft(modalBarrier),
+      Offset.zero,
+      reason:
+          'The promo barrier must cover the AppShell and bottom navigation.',
+    );
+    await tester.tap(find.byKey(const Key('home-games-promo-close')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('home-games-entry')),
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('home-games-entry')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('home-games-promo-dialog')), findsNothing);
+    expect(find.text('Eksplorasi'), findsOneWidget);
+    expect(find.text('Game Perjalanan'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -157,6 +208,7 @@ void main() {
     );
     router.go(AppRoutes.homePath);
     await tester.pumpAndSettle();
+    await dismissGamesPromo(tester);
 
     await tester.scrollUntilVisible(
       find.text('Cerita perjalanan selesai'),

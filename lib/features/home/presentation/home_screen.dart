@@ -12,11 +12,83 @@ import '../../../data/models/engagement.dart';
 import '../../../shared/state/demo_state.dart';
 import '../../../shared/widgets/status_pill.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeGamesPromoSession {
+  HomeGamesPromoSession({this.hasShown = false});
+
+  bool hasShown;
+}
+
+final homeGamesPromoSessionProvider = Provider<HomeGamesPromoSession>(
+  (_) => HomeGamesPromoSession(),
+);
+
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _isGamesPromoVisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final session = ref.read(homeGamesPromoSessionProvider);
+      if (session.hasShown) return;
+      session.hasShown = true;
+      _openGamesPromo();
+    });
+  }
+
+  Future<void> _openGamesPromo() async {
+    if (_isGamesPromoVisible || !mounted) return;
+    _isGamesPromoVisible = true;
+    await showGeneralDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      barrierDismissible: false,
+      barrierLabel: 'Promosi Game Perjalanan',
+      barrierColor: const Color(0xB8121430),
+      transitionDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      pageBuilder: (_, _, _) =>
+          _GamesPromoDialog(onClose: _closeGamesPromo, onOpenGames: _openGames),
+      transitionBuilder: (context, animation, _, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween(begin: .96, end: 1.0).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+    _isGamesPromoVisible = false;
+  }
+
+  void _closeGamesPromo() {
+    Navigator.of(context, rootNavigator: true).pop();
+  }
+
+  void _openGames() {
+    Navigator.of(context, rootNavigator: true).pop();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.go(AppRoutes.jelajahExploreLocation);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(demoControllerProvider);
     final controller = ref.read(demoControllerProvider.notifier);
     final distanceProgress = (state.distanceKm / 500).clamp(0.0, 1.0);
@@ -52,6 +124,13 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: _NextJourneyCard(
                 onOpen: () => context.push(AppRoutes.liveJourneyPath),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: _GamesEntryCard(
+                onTap: () => context.go(AppRoutes.jelajahExploreLocation),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -97,6 +176,236 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GamesEntryCard extends StatelessWidget {
+  const _GamesEntryCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      key: const Key('home-games-entry'),
+      color: Colors.transparent,
+      borderRadius: AppRadii.card,
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF173A70), Color(0xFF3F2BC7)],
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withValues(alpha: .13),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.white.withValues(alpha: .24),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.sports_esports_rounded,
+                    color: AppColors.white,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'Game Perjalanan',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: AppColors.white),
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: const BoxDecoration(
+                              color: AppColors.gold,
+                              borderRadius: AppRadii.chip,
+                            ),
+                            child: const Text(
+                              'NEW',
+                              style: TextStyle(
+                                color: AppColors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Rail Adventure  ·  Rail Rush',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: const Color(0xFFDCE7FF),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(
+                    color: AppColors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: AppColors.kaiBlue,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GamesPromoDialog extends StatelessWidget {
+  const _GamesPromoDialog({required this.onClose, required this.onOpenGames});
+
+  final VoidCallback onClose;
+  final VoidCallback onOpenGames;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      key: const Key('home-games-promo-dialog'),
+      type: MaterialType.transparency,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final minimumHeight = constraints.maxHeight > 48
+                ? constraints.maxHeight - 48
+                : 0.0;
+            return SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: minimumHeight),
+                child: Center(
+                  child: Material(
+                    color: AppColors.white,
+                    clipBehavior: Clip.antiAlias,
+                    borderRadius: BorderRadius.circular(28),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 390),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AspectRatio(
+                            aspectRatio: 3 / 2,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.asset(
+                                  'assets/images/home/home_games_promo.webp',
+                                  key: const Key('home-games-promo-artwork'),
+                                  fit: BoxFit.cover,
+                                  filterQuality: FilterQuality.high,
+                                ),
+                                Positioned(
+                                  top: 10,
+                                  right: 10,
+                                  child: IconButton.filledTonal(
+                                    key: const Key('home-games-promo-close'),
+                                    tooltip: 'Tutup promosi game',
+                                    onPressed: onClose,
+                                    style: IconButton.styleFrom(
+                                      backgroundColor: const Color(0xD9FFFFFF),
+                                      foregroundColor: AppColors.navy,
+                                    ),
+                                    icon: const Icon(Icons.close_rounded),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Mainkan perjalananmu',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall
+                                      ?.copyWith(
+                                        color: AppColors.navy,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Kumpulkan coin di Rail Adventure atau susun jalur terbaik di Rail Rush.',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: AppColors.gray,
+                                        height: 1.4,
+                                      ),
+                                ),
+                                const SizedBox(height: 18),
+                                FilledButton.icon(
+                                  key: const Key('home-games-promo-action'),
+                                  onPressed: onOpenGames,
+                                  icon: const Icon(
+                                    Icons.sports_esports_rounded,
+                                  ),
+                                  label: const Text('LIHAT GAME'),
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size(
+                                      double.infinity,
+                                      50,
+                                    ),
+                                    backgroundColor: AppColors.kaiBlue,
+                                    foregroundColor: AppColors.white,
+                                    shape: const StadiumBorder(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
