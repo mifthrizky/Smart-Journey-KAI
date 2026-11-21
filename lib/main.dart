@@ -7,11 +7,14 @@ const _recordingMode = bool.fromEnvironment('RECORDING_MODE');
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  final initialLocation =
+      WidgetsBinding.instance.platformDispatcher.defaultRouteName;
   final railRushStore = RailRushProgressStore();
   final demoStore = SharedPreferencesDemoProgressStore();
   runApp(
     JelajahBootstrap(
       recordingMode: _recordingMode,
+      initialLocation: initialLocation,
       railRushStore: railRushStore,
       demoStore: demoStore,
     ),

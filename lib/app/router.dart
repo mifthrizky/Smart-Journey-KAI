@@ -18,10 +18,14 @@ import 'app_shell.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
+final appInitialLocationProvider = Provider<String?>((_) => null);
+
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final initialLocation = ref.watch(appInitialLocationProvider);
   final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: AppRoutes.homePath,
+    initialLocation: initialLocation,
+    overridePlatformDefaultLocation: initialLocation != null,
     errorBuilder: (_, state) => _BrandedRouteError(location: state.uri),
     routes: [
       GoRoute(path: '/', redirect: (_, _) => AppRoutes.homePath),

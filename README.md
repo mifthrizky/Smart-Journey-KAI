@@ -90,8 +90,22 @@ Viewport yang dijaga: `360×800`, `390×844`, `393×852`, `430×932`, dan Androi
 
 - Package Android: `com.mifthrizky.jelajahnusantara`
 - Version: `1.0.0+1`
+- Web utama: Vercel melalui `.github/workflows/deploy-vercel.yml`
 - Web: [GitHub Pages](https://mifthrizky.github.io/jelajah-nusantara-smart-journey/)
-- Workflow: `.github/workflows/deploy-web.yml`
+- Fallback workflow: `.github/workflows/deploy-web.yml`
+
+Deployment Vercel berjalan otomatis pada push ke `main` setelah analyzer,
+seluruh test, dan build Web release lulus. Tambahkan repository secrets berikut
+sebelum menjalankan workflow:
+
+```text
+VERCEL_TOKEN
+VERCEL_ORG_ID
+VERCEL_PROJECT_ID
+```
+
+Bundle Vercel dibangun untuk root domain (`--base-href /`) dan tetap memakai
+hash routing, sehingga tautan seperti `/#/tickets` aman dibuka langsung.
 
 Signing Android membaca `android/key.properties` atau environment berikut:
 

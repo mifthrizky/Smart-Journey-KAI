@@ -46,6 +46,19 @@ void main() {
     expect(find.text('Good Morning,'), findsOneWidget);
   });
 
+  testWidgets('cold start respects the platform route', (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue = '/tickets';
+    addTearDown(
+      tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
+    );
+
+    await tester.pumpWidget(const ProviderScope(child: JelajahApp()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tiket Saya'), findsOneWidget);
+    expect(find.text('Good Morning,'), findsNothing);
+  });
+
   testWidgets('Home fits an Android 1080x2400 portrait viewport', (
     tester,
   ) async {

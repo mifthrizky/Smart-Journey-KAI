@@ -39,6 +39,21 @@ void main() {
     expect(find.byKey(const Key('startup-departure-scene')), findsNothing);
   });
 
+  testWidgets('bootstrap preserves a cold-start deep link', (tester) async {
+    await tester.pumpWidget(
+      JelajahBootstrap(
+        initialLocation: '/tickets',
+        bootstrapLoader: () async => result(),
+        warmAssets: false,
+      ),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tiket Saya'), findsOneWidget);
+    expect(find.text('Good Morning,'), findsNothing);
+  });
+
   testWidgets('recording mode preserves the complete loading timeline', (
     tester,
   ) async {

@@ -10,6 +10,7 @@ import '../features/puzzle_jalur/domain/rail_rush_progress.dart';
 import '../shared/state/demo_persistence.dart';
 import '../shared/state/demo_state.dart';
 import 'app.dart';
+import 'router.dart';
 
 enum StartupLoadPhase { restoringGame, restoringJourney, warmingAssets, ready }
 
@@ -41,6 +42,7 @@ typedef BootstrapLoader = Future<BootstrapResult> Function();
 class JelajahBootstrap extends StatefulWidget {
   const JelajahBootstrap({
     this.recordingMode = false,
+    this.initialLocation,
     this.railRushStore,
     this.demoStore,
     this.bootstrapLoader,
@@ -51,6 +53,7 @@ class JelajahBootstrap extends StatefulWidget {
   });
 
   final bool recordingMode;
+  final String? initialLocation;
   final RailRushProgressStore? railRushStore;
   final DemoProgressStore? demoStore;
   final BootstrapLoader? bootstrapLoader;
@@ -224,6 +227,9 @@ class _JelajahBootstrapState extends State<JelajahBootstrap> {
         : ProviderScope(
             key: const ValueKey('jelajah-ready-app'),
             overrides: [
+              appInitialLocationProvider.overrideWithValue(
+                widget.initialLocation,
+              ),
               railRushProgressStoreProvider.overrideWithValue(
                 result.railRushStore,
               ),
