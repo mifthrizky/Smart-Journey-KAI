@@ -40,11 +40,12 @@ flutter:
     - assets/images/jelajah/explore/west_java.webp
     - assets/images/jelajah/explore/mudik_journey.webp
     - assets/images/jelajah/explore/hidden.webp
-    - assets/images/games/train_runner/v3/skins/pelopor.webp
-    - assets/images/games/train_runner/v3/skins/lintas_jawa.webp
-    - assets/images/games/train_runner/v3/skins/argo_swift.webp
-    - assets/images/games/train_runner/v3/skins/gajah_power.webp
-    - assets/images/games/train_runner/v3/skins/karya_nusantara.webp
+    - assets/images/games/train_runner/v3/skins/rail_clinic.webp
+    - assets/images/games/train_runner/v3/skins/cc206_vintage.webp
+    - assets/images/games/train_runner/v3/skins/cc206_black.webp
+    - assets/images/games/train_runner/v3/skins/cc300.webp
+    - assets/images/games/train_runner/v3/skins/krl.webp
+    - assets/images/games/train_runner/v3/skins/lrt_jabodebek.webp
     - assets/images/games/train_runner/v3/themes/jakarta_far.webp
     - assets/images/games/train_runner/v3/themes/jakarta_mid.webp
     - assets/images/games/train_runner/v3/themes/cirebon_far.webp

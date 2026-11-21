@@ -186,7 +186,7 @@ void main() {
     expect(state.selectedRailAdventureSkinId, 'argo_swift');
     expect(state.unlockedRailAdventureSkinIds, contains('argo_swift'));
     expect(state.railAdventureCoins, 5);
-    expect(find.text('Argo Swift berhasil dibeli'), findsWidgets);
+    expect(find.text('CC206 Black berhasil dibeli'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

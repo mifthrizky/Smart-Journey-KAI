@@ -11,9 +11,9 @@ void main() {
     expect(railAdventureThemeForScore(9000), RailAdventureTheme.yogyakarta);
   });
 
-  test('five demo skins have unique ids and usable assets', () {
-    expect(railAdventureSkins, hasLength(5));
-    expect(railAdventureSkins.map((skin) => skin.id).toSet(), hasLength(5));
+  test('six demo skins have unique ids and usable assets', () {
+    expect(railAdventureSkins, hasLength(6));
+    expect(railAdventureSkins.map((skin) => skin.id).toSet(), hasLength(6));
     expect(
       railAdventureSkins.every(
         (skin) => skin.assetPath.endsWith('.webp') && skin.name.isNotEmpty,
@@ -21,6 +21,8 @@ void main() {
       isTrue,
     );
     expect(railAdventureSkins.first.coinPrice, 0);
+    expect(railAdventureSkins.first.name, 'Rail Clinic');
+    expect(railAdventureSkins.last.id, 'lrt_jabodebek');
     expect(
       railAdventureSkins
           .skip(1)

@@ -8,11 +8,12 @@ void main() {
 
   test('gameplay sprites stay within the runtime decode budget', () async {
     const assets = <String, int>{
-      'assets/images/games/train_runner/v3/skins/pelopor.webp': 512,
-      'assets/images/games/train_runner/v3/skins/lintas_jawa.webp': 512,
-      'assets/images/games/train_runner/v3/skins/argo_swift.webp': 512,
-      'assets/images/games/train_runner/v3/skins/gajah_power.webp': 512,
-      'assets/images/games/train_runner/v3/skins/karya_nusantara.webp': 512,
+      'assets/images/games/train_runner/v3/skins/rail_clinic.webp': 512,
+      'assets/images/games/train_runner/v3/skins/cc206_vintage.webp': 512,
+      'assets/images/games/train_runner/v3/skins/cc206_black.webp': 512,
+      'assets/images/games/train_runner/v3/skins/cc300.webp': 512,
+      'assets/images/games/train_runner/v3/skins/krl.webp': 512,
+      'assets/images/games/train_runner/v3/skins/lrt_jabodebek.webp': 512,
       'assets/images/games/train_runner/v4/ground_barrier.webp': 512,
       'assets/images/games/train_runner/v4/overhead_barrier.webp': 512,
       'assets/images/games/train_runner/v4/rail_ballast_texture.webp': 1024,
