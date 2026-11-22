@@ -31,6 +31,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _isGamesPromoVisible = false;
+  NavigatorState? _promoNavigator;
+  Route<void>? _promoRoute;
 
   @override
   void initState() {
@@ -47,17 +49,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _openGamesPromo() async {
     if (_isGamesPromoVisible || !mounted) return;
     _isGamesPromoVisible = true;
-    await showGeneralDialog<void>(
-      context: context,
-      useRootNavigator: true,
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final route = RawDialogRoute<void>(
+      pageBuilder: (_, _, _) =>
+          _GamesPromoDialog(onClose: _closeGamesPromo, onOpenGames: _openGames),
       barrierDismissible: false,
       barrierLabel: 'Promosi Game Perjalanan',
       barrierColor: const Color(0xB8121430),
-      transitionDuration: MediaQuery.disableAnimationsOf(context)
+      transitionDuration: reducedMotion
           ? Duration.zero
           : const Duration(milliseconds: 220),
-      pageBuilder: (_, _, _) =>
-          _GamesPromoDialog(onClose: _closeGamesPromo, onOpenGames: _openGames),
       transitionBuilder: (context, animation, _, child) {
         final curved = CurvedAnimation(
           parent: animation,
@@ -73,18 +75,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
       },
     );
-    _isGamesPromoVisible = false;
+    _promoNavigator = navigator;
+    _promoRoute = route;
+    try {
+      await navigator.push(route);
+    } finally {
+      if (identical(_promoRoute, route)) {
+        _promoNavigator = null;
+        _promoRoute = null;
+        _isGamesPromoVisible = false;
+      }
+    }
   }
 
   void _closeGamesPromo() {
-    Navigator.of(context, rootNavigator: true).pop();
+    final navigator = _promoNavigator;
+    if (navigator != null &&
+        navigator.mounted &&
+        _promoRoute?.isActive == true) {
+      navigator.pop();
+    }
   }
 
   void _openGames() {
-    Navigator.of(context, rootNavigator: true).pop();
+    _closeGamesPromo();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.go(AppRoutes.jelajahExploreLocation);
     });
+  }
+
+  @override
+  void dispose() {
+    final navigator = _promoNavigator;
+    final route = _promoRoute;
+    _promoNavigator = null;
+    _promoRoute = null;
+    _isGamesPromoVisible = false;
+    if (navigator != null && route != null && route.isActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (navigator.mounted && route.isActive) navigator.removeRoute(route);
+      });
+    }
+    super.dispose();
   }
 
   @override
