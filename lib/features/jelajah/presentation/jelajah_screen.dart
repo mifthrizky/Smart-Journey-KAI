@@ -2381,93 +2381,123 @@ class _RailRushHubCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     key: const Key('game-hub-rail-rush'),
-    color: const Color(0xFFF4F1FF),
-    borderRadius: BorderRadius.circular(20),
+    color: const Color(0xFF201064),
+    borderRadius: BorderRadius.circular(24),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: enabled ? onTap : null,
-      child: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(15, 14, 15, 13),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF3A278F),
-                        borderRadius: BorderRadius.circular(14),
+      child: SizedBox(
+        height: 194,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/jelajah/rail_rush_hub_bg.webp',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              excludeFromSemantics: true,
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFA1B0B59),
+                    Color(0xD9210C68),
+                    Color(0x4D2B147D),
+                    Color(0x102B147D),
+                  ],
+                  stops: [0, .42, .72, 1],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(17, 15, 110, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: const Color(0x802A146F),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0x45FFFFFF)),
+                        ),
+                        child: const Icon(
+                          Icons.route_rounded,
+                          color: AppColors.white,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.route_rounded,
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Rail Rush',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(
+                                    color: AppColors.white,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                            ),
+                            Text(
+                              badgeUnlocked
+                                  ? 'Rail Pathfinder terbuka'
+                                  : 'Level $nextLevel · $nextCity berikutnya',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: const Color(0xFFD8CCFF)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
                         color: AppColors.white,
                       ),
-                    ),
-                    const SizedBox(width: 11),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Rail Rush',
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  color: AppColors.navy,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                          ),
-                          Text(
-                            badgeUnlocked
-                                ? 'Rail Pathfinder terbuka'
-                                : 'Level $nextLevel · $nextCity berikutnya',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: const Color(0xFF6F7691)),
-                          ),
-                        ],
+                    ],
+                  ),
+                  const SizedBox(height: 13),
+                  _CheckpointRail(completed: completed, onDark: true),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _HubMetric(
+                          icon: Icons.star_rounded,
+                          value: '$stars/15 stars',
+                        ),
                       ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_rounded,
-                      color: AppColors.kaiBlue,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 13),
-                _CheckpointRail(completed: completed),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    _HubMetric(
-                      icon: Icons.star_rounded,
-                      value: '$stars/15 stars',
-                      dark: true,
-                    ),
-                    const SizedBox(width: 8),
-                    _HubMetric(
-                      icon: Icons.local_fire_department_rounded,
-                      value: 'Daily $dailyStreak hari',
-                      dark: true,
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _HubMetric(
+                          icon: Icons.local_fire_department_rounded,
+                          value: 'Daily $dailyStreak hari',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          if (!enabled) const Positioned.fill(child: _HubLockedOverlay()),
-        ],
+            if (!enabled) const _HubLockedOverlay(),
+          ],
+        ),
       ),
     ),
   );
 }
 
 class _CheckpointRail extends StatelessWidget {
-  const _CheckpointRail({required this.completed});
+  const _CheckpointRail({required this.completed, this.onDark = false});
 
   final int completed;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -2477,7 +2507,9 @@ class _CheckpointRail extends StatelessWidget {
         return Expanded(
           child: Container(
             height: 2,
-            color: reached ? AppColors.kaiBlue : const Color(0xFFD6D8E8),
+            color: reached
+                ? (onDark ? const Color(0xFF77ADFF) : AppColors.kaiBlue)
+                : (onDark ? const Color(0x4DFFFFFF) : const Color(0xFFD6D8E8)),
           ),
         );
       }
@@ -2491,18 +2523,23 @@ class _CheckpointRail extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: reached
-              ? AppColors.kaiBlue
+              ? (onDark ? const Color(0xFF4B78EF) : AppColors.kaiBlue)
               : current
               ? AppColors.white
-              : const Color(0xFFE1E3EF),
+              : (onDark ? const Color(0x4DFFFFFF) : const Color(0xFFE1E3EF)),
           border: current
-              ? Border.all(color: AppColors.kaiBlue, width: 2)
+              ? Border.all(
+                  color: onDark ? const Color(0xFF93B9FF) : AppColors.kaiBlue,
+                  width: 2,
+                )
               : null,
         ),
         child: Text(
           '$checkpoint',
           style: TextStyle(
-            color: reached ? AppColors.white : AppColors.navy,
+            color: reached
+                ? AppColors.white
+                : (onDark ? const Color(0xFF251360) : AppColors.navy),
             fontSize: 8,
             fontWeight: FontWeight.w800,
           ),
@@ -2513,38 +2550,33 @@ class _CheckpointRail extends StatelessWidget {
 }
 
 class _HubMetric extends StatelessWidget {
-  const _HubMetric({
-    required this.icon,
-    required this.value,
-    this.dark = false,
-  });
+  const _HubMetric({required this.icon, required this.value});
 
   final IconData icon;
   final String value;
-  final bool dark;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
     decoration: BoxDecoration(
-      color: dark ? AppColors.white : const Color(0x2AFFFFFF),
+      color: const Color(0x2AFFFFFF),
       borderRadius: BorderRadius.circular(8),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: 14,
-          color: dark ? AppColors.kaiBlue : const Color(0xFFFFD266),
-        ),
+        Icon(icon, size: 14, color: const Color(0xFFFFD266)),
         const SizedBox(width: 4),
-        Text(
-          value,
-          style: TextStyle(
-            color: dark ? AppColors.navy : AppColors.white,
-            fontSize: 9,
-            fontWeight: FontWeight.w800,
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.white,
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ],
