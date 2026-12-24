@@ -38,7 +38,7 @@ jobs:
         run: flutter test --no-pub
 
       - name: Build GitHub Pages bundle
-        run: flutter build web --release --no-pub --no-wasm-dry-run --base-href /jelajah-nusantara-smart-journey/
+        run: flutter build web --release --no-pub --no-wasm-dry-run --base-href /Smart-Journey-KAI/
 
       - name: Remove non-runtime CanvasKit symbols
         run: find build/web/canvaskit -name '*.symbols' -delete

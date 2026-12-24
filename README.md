@@ -14,7 +14,7 @@
   <a href="https://flame-engine.org"><img src="https://img.shields.io/badge/Flame-1.35.1-7C3AED?style=flat-square" alt="Flame 1.35.1" /></a>
   <a href="https://riverpod.dev"><img src="https://img.shields.io/badge/Riverpod-3.3.2-0EA5E9?style=flat-square" alt="Riverpod 3.3.2" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981?style=flat-square" alt="MIT License" /></a>
-  <a href="https://mifthrizky.github.io/jelajah-nusantara-smart-journey/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-F59E0B?style=flat-square&logo=githubpages&logoColor=white" alt="Live Demo" /></a>
+  <a href="https://mifthrizky.github.io/Smart-Journey-KAI/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-F59E0B?style=flat-square&logo=githubpages&logoColor=white" alt="Live Demo" /></a>
 </p>
 
 <p>
@@ -197,8 +197,8 @@ Captured at iPhone 16 portrait proportions (`393×852` logical px).
 ### 1. Clone & Install Dependencies
 
 ```bash
-git clone https://github.com/mifthrizky/jelajah-nusantara-smart-journey.git
-cd jelajah-nusantara-smart-journey
+git clone https://github.com/mifthrizky/Smart-Journey-KAI.git
+cd Smart-Journey-KAI
 flutter pub get
 ```
 
@@ -247,10 +247,10 @@ To reset all local progress cleanly between live pitch runs:
   VERCEL_ORG_ID
   VERCEL_PROJECT_ID
   ```
-- **GitHub Pages Fallback**: `.github/workflows/deploy-web.yml` builds and publishes to [GitHub Pages](https://mifthrizky.github.io/jelajah-nusantara-smart-journey/):
+- **GitHub Pages Fallback**: `.github/workflows/deploy-web.yml` builds and publishes to [GitHub Pages](https://mifthrizky.github.io/Smart-Journey-KAI/):
   ```bash
   flutter build web --release --no-pub --no-wasm-dry-run \
-    --base-href /jelajah-nusantara-smart-journey/
+    --base-href /Smart-Journey-KAI/
   ```
 
 ### Android Release Build & Signing
